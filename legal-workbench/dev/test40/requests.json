@@ -1,0 +1,176 @@
+[
+ {
+  "id": "q01",
+  "question": "Quel est le taux de l'imposition libératoire dans le dispositif exceptionnel de régularisation fiscale volontaire, et quand doit-elle être payée ?"
+ },
+ {
+  "id": "q02",
+  "question": "Auprès de quel service et en combien d'exemplaires dépose-t-on la déclaration de régularisation fiscale volontaire ?"
+ },
+ {
+  "id": "q03",
+  "question": "Combien de wilayas et de communes compte le nouveau découpage territorial adopté en 2026 ?"
+ },
+ {
+  "id": "q04",
+  "question": "Quelle remise de peine reçoit un détenu âgé de plus de 65 ans avec la grâce de l'Aïd El Fitr 2026 ?"
+ },
+ {
+  "id": "q05",
+  "question": "Un magistrat a-t-il le droit d'enseigner à l'université ?"
+ },
+ {
+  "id": "q06",
+  "question": "À quel âge les magistrats partent-ils à la retraite ?"
+ },
+ {
+  "id": "q07",
+  "question": "Combien de jours a duré le deuil national déclaré en mars 2026 et à partir de quand ?"
+ },
+ {
+  "id": "q08",
+  "question": "Qui gère désormais les piscines olympiques et semi-olympiques d'Alger qui relevaient du ministère des sports ?"
+ },
+ {
+  "id": "q09",
+  "question": "Quelle est la durée de validité de l'autorisation d'exercer l'activité de production cinématographique ?"
+ },
+ {
+  "id": "q10",
+  "question": "Dans quel délai le centre national du cinéma doit-il accorder l'autorisation d'exploiter une salle de cinéma ?"
+ },
+ {
+  "id": "q11",
+  "question": "Combien faut-il verser pour obtenir l'autorisation de créer une chaîne de télévision ou une radio ?"
+ },
+ {
+  "id": "q12",
+  "question": "Quand le corps électoral est-il convoqué pour l'élection de l'Assemblée populaire nationale et quand a lieu la révision des listes ?"
+ },
+ {
+  "id": "q13",
+  "question": "Quel est le montant du SMIC en France en 2026 ?"
+ },
+ {
+  "id": "q14",
+  "question": "هل يجوز للقاضي الانخراط في حزب سياسي؟"
+ },
+ {
+  "id": "q15",
+  "question": "هل يحق للقاضي المشاركة في الإضراب؟"
+ },
+ {
+  "id": "q16",
+  "question": "متى يجب على القاضي التصريح بممتلكاته وأمام من؟"
+ },
+ {
+  "id": "q17",
+  "question": "ما هي المسافة التي تسمح للمتمهن بالاستفادة من الإيواء في داخلية مؤسسة التكوين المهني؟"
+ },
+ {
+  "id": "q18",
+  "question": "متى وممن يقدم طلب إيواء المتمهن؟"
+ },
+ {
+  "id": "q19",
+  "question": "ما هي مساحة القطاع المحفوظ لقصر صفيصيفة بولاية النعامة؟"
+ },
+ {
+  "id": "q20",
+  "question": "من يمنح رخصة تصوير الأفلام في التراب الوطني؟"
+ },
+ {
+  "id": "q21",
+  "question": "ما هي المعلومات والوثائق التي تنشرها البوابة الإلكترونية للصفقات العمومية؟"
+ },
+ {
+  "id": "q22",
+  "question": "ما هي الديون الجبائية التي لا تشملها إجراءات الإلغاء والتطهير؟"
+ },
+ {
+  "id": "q23",
+  "question": "ما هي نسبة التخفيض على الحقوق البسيطة للديون الجبائية المسجلة بين 2012 و2025؟"
+ },
+ {
+  "id": "q24",
+  "question": "من يودع طلب اعتماد المؤسسة الصيدلانية للتوزيع بالجملة وبأي طريقة؟"
+ },
+ {
+  "id": "q25",
+  "question": "ما هي آجال معالجة ملف اعتماد المؤسسة الصيدلانية للتوزيع بالجملة وأجل قرار الوزير؟"
+ },
+ {
+  "id": "q26",
+  "question": "ما هي عقوبة السرقة في القانون الجنائي المغربي؟"
+ },
+ {
+  "id": "d01",
+  "document": "files/d01.docx",
+  "instruction": "Vérifiez cette demande d'agrément au regard de la réglementation algérienne : indiquez ce qui manque et ce qui est contraire, avec les articles, et comment corriger."
+ },
+ {
+  "id": "d02",
+  "document": "files/d02.docx",
+  "instruction": "راجع طلب الإيواء هذا وبين ما يخالف التنظيم وما ينقصه مع ذكر المواد وكيفية التصحيح."
+ },
+ {
+  "id": "d03",
+  "document": "files/d03.pdf",
+  "instruction": "Ce projet de note interne est-il conforme au statut de la magistrature ? Relevez chaque point contraire avec l'article et proposez une correction."
+ },
+ {
+  "id": "d04",
+  "document": "files/d04.docx",
+  "instruction": "Analysez ce contrat de coproduction au regard du décret sur l'industrie cinématographique : quelles clauses posent problème et pourquoi ?"
+ },
+ {
+  "id": "d05",
+  "document": "files/d05.docx",
+  "instruction": "تحقق من هذا التصريح بالتسوية الجبائية الطوعية وبين الأخطاء مع ذكر المواد."
+ },
+ {
+  "id": "d06",
+  "document": "files/d06.pdf",
+  "instruction": "Vérifiez cette demande de création d'une chaîne de télévision : le montant et les modalités de paiement proposés sont-ils conformes ?"
+ },
+ {
+  "id": "d07",
+  "document": "files/d07.docx",
+  "instruction": "هل يمكن قبول هذا الطلب؟ بين الأحكام القانونية التي تمنعه أو تسمح به."
+ },
+ {
+  "id": "b01",
+  "brief": "Société de production « Atlas Films » SARL, autorisation de production cinématographique obtenue il y a presque cinq ans, a produit un long métrage.",
+  "instruction": "Rédigez la demande de renouvellement de l'autorisation, conforme à la réglementation, avec les pièces à joindre."
+ },
+ {
+  "id": "b02",
+  "brief": "متمهن قاصر يقطن على بعد 70 كلم من مؤسسة التكوين المهني ببسكرة، بداية التكوين الأحد القادم.",
+  "instruction": "حرر طلب الإيواء باسم الولي الشرعي وفق التنظيم المعمول به."
+ },
+ {
+  "id": "b03",
+  "brief": "Cabinet comptable qui veut informer ses clients non déclarés du dispositif exceptionnel de régularisation fiscale volontaire.",
+  "instruction": "Rédigez une note d'information claire pour les clients, chaque règle avec son article."
+ },
+ {
+  "id": "b04",
+  "brief": "قضاة جدد يلتحقون بمحكمة ابتدائية الشهر القادم.",
+  "instruction": "حرر مذكرة إعلامية لهم حول أهم واجباتهم ومحظوراتهم مع ذكر المواد."
+ },
+ {
+  "id": "b05",
+  "brief": "Pharmacien directeur technique d'une société de distribution en gros de produits pharmaceutiques à Sétif, première demande d'agrément.",
+  "instruction": "Rédigez la lettre de demande d'agrément avec la liste complète des pièces du dossier."
+ },
+ {
+  "id": "b06",
+  "brief": "شركة إنتاج جزائرية تريد تصوير فيلم وثائقي في ولاية غرداية.",
+  "instruction": "حرر طلب رخصة التصوير الموجه إلى الجهة المختصة وفق التنظيم."
+ },
+ {
+  "id": "b07",
+  "brief": "Commerçant ayant des dettes fiscales enregistrées entre 2014 et 2019, pénalités comprises.",
+  "instruction": "Rédigez la lettre au receveur des impôts pour bénéficier des mesures d'assainissement, en citant les articles."
+ }
+]

@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Mizan · Modération</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9A%96%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@400;500&family=Noto+Sans+Arabic:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FAF7F0; --bg-soft:#F1EBDC; --card:#FFFFFF; --ink:#24211B; --muted:#7B7567; --line:#E3DBC8; --chip:#F3EEE1;
+  --accent:#E5A800; --accent-ink:#2A2000; --shadow:0 10px 40px rgba(60,45,10,.08);
+  --high:#B3261E; --high-bg:#FBE9E7; --med:#9A5B00; --med-bg:#FFF1D6; --low:#5B6470; --low-bg:#EEF0F2; --ok:#2E6B3A; --ok-bg:#E5F2E7;
+  --dom:#3F6FB5; --sev-low:#F2C46B; --sev-med:#E07F2A; --sev-high:#B3261E; --bar:#C99400; --grid:#ECE5D4;
+  --serif:"Playfair Display",Georgia,serif; --sans:"Inter","Noto Sans Arabic",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+:root[data-theme="dark"]{
+  --bg:#1D1B18; --bg-soft:#26231F; --card:#2A2723; --ink:#F4EFE3; --muted:#A39C8B; --line:rgba(255,255,255,.1); --chip:rgba(255,255,255,.07);
+  --accent:#F2B705; --shadow:0 14px 50px rgba(0,0,0,.35);
+  --dom:#6D9BE0; --sev-low:#7A6436; --sev-med:#D9822B; --sev-high:#FF6B5E; --bar:#E0AE1F; --grid:rgba(255,255,255,.08);
+  --high:#FF8A80; --high-bg:rgba(255,80,60,.14); --med:#FFC266; --med-bg:rgba(255,170,0,.13); --low:#B8C0CA; --low-bg:rgba(255,255,255,.07); --ok:#8FD39C; --ok-bg:rgba(80,200,110,.12);
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--sans);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;font-size:14.5px}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
+a{color:inherit}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 28px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:baseline;gap:10px;text-decoration:none}
+.brand b{font-family:var(--serif);font-weight:500;font-size:24px}
+.brand span{color:var(--muted)}
+.hdr-r{display:flex;align-items:center;gap:14px;color:var(--muted);font-size:13.5px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:13.5px;text-decoration:none;white-space:nowrap}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:500}
+.btn.danger{color:var(--high);border-color:color-mix(in srgb,var(--high) 40%,var(--line))}
+.btn.ok{color:var(--ok)}
+.btn:disabled{opacity:.5;cursor:default}
+main{max-width:1180px;margin:0 auto;padding:26px 28px 60px}
+h1{font-family:var(--serif);font-weight:500;font-size:30px;margin:0 0 6px}
+.lead{color:var(--muted);margin:0 0 20px;max-width:820px;line-height:1.5}
+.notice{border:1px solid var(--line);background:var(--bg-soft);border-radius:12px;padding:12px 16px;margin-bottom:22px;line-height:1.5;font-size:13.5px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px}
+.stat{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px 16px 70px;box-shadow:var(--shadow);overflow:hidden}
+.stat::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--tone,var(--accent))}
+.stat .ic{position:absolute;left:18px;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--tone,var(--accent)) 14%,transparent);color:var(--tone,var(--accent))}
+.stat .ic svg{width:20px;height:20px}
+.stat b{display:block;font-size:30px;line-height:1.1;font-weight:600;font-variant-numeric:tabular-nums}
+.stat span{color:var(--muted);font-size:13px}
+.stat.t-pending{--tone:var(--sev-med)} .stat.t-users{--tone:var(--sev-high)} .stat.t-flags{--tone:var(--bar)} .stat.t-reports{--tone:var(--ok)}
+.charts{display:grid;grid-template-columns:repeat(12,1fr);gap:14px;margin-bottom:24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:16px 18px 14px;min-width:0}
+.card.w12{grid-column:span 12}.card.w8{grid-column:span 8}.card.w4{grid-column:span 4}.card.w6{grid-column:span 6}
+.card h2{margin:0;font-size:15px;font-weight:600}
+.card .sub{color:var(--muted);font-size:12.5px;margin:2px 0 12px}
+.card-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:6px;vertical-align:-1px}
+.card.w8{display:flex;flex-direction:column}
+.svgchart{width:100%;flex:1;min-height:240px;display:block}
+.svgchart text{fill:var(--muted);font-size:11px;font-family:var(--sans)}
+.svgchart .gl{stroke:var(--grid);stroke-width:1}
+.svgchart .col.dim{opacity:.35}
+.hbars{display:flex;flex-direction:column;gap:9px}
+.hbar{display:grid;grid-template-columns:minmax(110px,38%) 1fr 34px;align-items:center;gap:10px;font-size:13px}
+.hbar .lb{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hbar .tr{height:12px;border-radius:0 4px 4px 0;background:transparent;display:flex;gap:2px}
+.hbar .fl{height:100%;background:var(--bar);border-radius:0 4px 4px 0;min-width:3px}
+.hbar .fl.hi{background:var(--sev-high);border-radius:0}
+.hbar .v{text-align:end;font-variant-numeric:tabular-nums;font-weight:600}
+.hbars.cols{display:grid;grid-template-columns:1fr 1fr;gap:9px 34px}
+@media (max-width:980px){.hbars.cols{grid-template-columns:1fr}}
+.hbar.dom{grid-template-columns:minmax(150px,34%) 1fr 92px}
+.hbar.dom .fl{background:var(--dom)}
+.hbar .v small{color:var(--muted);font-weight:500;margin-inline-start:6px}
+.hbar .v .up{color:var(--ok);font-weight:600;margin-inline-start:4px}
+.hbar.click{cursor:pointer;border-radius:8px;margin:-3px -6px;padding:3px 6px}
+.hbar.click:hover{background:var(--bg-soft)}
+.seg{display:flex;gap:2px;height:14px;border-radius:5px;overflow:hidden;margin:6px 0 12px}
+.seg span{display:block;height:100%}
+.kv{display:flex;flex-direction:column;gap:7px;font-size:13px}
+.kv div{display:flex;align-items:center;gap:8px}
+.kv i{width:10px;height:10px;border-radius:3px;flex:none}
+.kv b{margin-inline-start:auto;font-variant-numeric:tabular-nums}
+.kv em{font-style:normal;color:var(--muted);min-width:42px;text-align:end;font-variant-numeric:tabular-nums}
+.big{font-size:34px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1}
+.big small{font-size:14px;color:var(--muted);font-weight:500;margin-inline-start:6px}
+.mini-h{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:14px 0 4px}
+.tip{position:fixed;z-index:30;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:10px;padding:8px 11px;font-size:12.5px;line-height:1.5;box-shadow:var(--shadow);opacity:0;transition:opacity .1s;min-width:140px}
+.tip.on{opacity:1}
+.tip b{display:block;margin-bottom:2px}
+.tip .r{display:flex;align-items:center;gap:7px}
+.tip .r i{width:9px;height:9px;border-radius:2px}
+.tip .r span{margin-inline-start:auto;padding-inline-start:12px;font-variant-numeric:tabular-nums}
+.demo-tag{display:inline-block;margin-inline-start:8px;padding:2px 8px;border-radius:999px;background:var(--med-bg);color:var(--med);font-size:11.5px;font-weight:600;vertical-align:4px;font-family:var(--sans)}
+.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.tab{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:13.5px}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:start;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:500;background:var(--bg-soft)}
+tr:last-child td{border-bottom:0}
+tr.click{cursor:pointer}
+tr.click:hover td{background:var(--bg-soft)}
+.num{font-variant-numeric:tabular-nums;text-align:end}
+.muted{color:var(--muted)}
+.empty{padding:34px;text-align:center;color:var(--muted)}
+.badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:500;white-space:nowrap;background:var(--low-bg);color:var(--low)}
+.badge.high{background:var(--high-bg);color:var(--high)}
+.badge.medium{background:var(--med-bg);color:var(--med)}
+.badge.confirmed{background:var(--high-bg);color:var(--high)}
+.badge.dismissed{background:var(--ok-bg);color:var(--ok)}
+.badge.new{background:var(--med-bg);color:var(--med)}
+.badge.transmitted{background:var(--ok-bg);color:var(--ok)}
+.badge.prepared{background:var(--med-bg);color:var(--med)}
+.cats{display:flex;gap:4px;flex-wrap:wrap}
+.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12.5px;font-variant-numeric:tabular-nums}
+.q{white-space:pre-wrap;word-break:break-word;max-width:520px;unicode-bidi:plaintext}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+select,textarea,input[type=text]{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:7px 10px}
+/* user detail drawer */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .2s;z-index:10}
+.drawer{position:fixed;top:0;bottom:0;right:0;width:min(760px,100%);background:var(--card);border-left:1px solid var(--line);z-index:11;
+  transform:translateX(100%);visibility:hidden;transition:transform .25s ease,visibility 0s .25s;display:flex;flex-direction:column}
+body.open .scrim{opacity:1;pointer-events:auto}
+body.open .drawer{transform:none;visibility:visible;transition-delay:0s}
+.d-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:20px 22px 14px;border-bottom:1px solid var(--line)}
+.d-head h2{margin:0;font-family:var(--serif);font-weight:500;font-size:24px}
+.d-body{overflow-y:auto;padding:16px 22px 30px;display:flex;flex-direction:column;gap:18px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0}
+dt{color:var(--muted)} dd{margin:0;word-break:break-word}
+h3{margin:0 0 8px;font-size:15px}
+.flag{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.flag .meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12.5px;color:var(--muted)}
+.flag .acts{display:flex;gap:6px;flex-wrap:wrap}
+.flag.dismissed{opacity:.6}
+.report{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.gate{max-width:520px;margin:12vh auto;text-align:center;padding:0 20px}
+.gate h1{margin-bottom:12px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:13.5px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
+.toast.on{opacity:1}
+@media (max-width:980px){.card.w8,.card.w4,.card.w6,.card.w12{grid-column:span 12}}
+@media (max-width:760px){.stats{grid-template-columns:repeat(2,1fr)} header,main{padding-left:16px;padding-right:16px} .hide-s{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="/"><b>Mizan</b><span>Modération</span></a>
+  <div class="hdr-r"><span id="who"></span><a class="btn" href="/">Retour à l'application</a></div>
+</header>
+
+<div class="gate" id="gate" hidden>
+  <h1 id="gateTitle"></h1>
+  <p class="muted" id="gateText"></p>
+  <a class="btn primary" href="/">Ouvrir l'application</a>
+</div>
+
+<main id="main" hidden>
+  <h1>Demandes signalées</h1>
+  <p class="lead">Les demandes qui cherchent de l'aide pour commettre, préparer ou dissimuler une infraction sont signalées
+    automatiquement. Les questions sur le droit (peines, droits, procédures) ne le sont pas. <span id="rule"></span></p>
+  <div class="notice"><b>Rien n'est transmis automatiquement.</b> Un signalement est un indice à vérifier. Revoyez chaque
+    demande (confirmer ou écarter) avant de préparer un dossier ; la transmission aux autorités est faite par vous,
+    puis enregistrée ici.</div>
+
+  <div class="stats">
+    <div class="stat t-pending"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><b id="stPending">–</b><span>demandes à revoir</span></div>
+    <div class="stat t-users"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/><path d="M19 8v4M19 16h.01"/></svg></div><b id="stSuspects">–</b><span>utilisateurs à examiner</span></div>
+    <div class="stat t-flags"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg></div><b id="stFlags">–</b><span>demandes signalées au total</span></div>
+    <div class="stat t-reports"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 13h6M9 17h4"/></svg></div><b id="stReports">–</b><span>dossiers</span></div>
+  </div>
+
+  <section class="charts" aria-label="Statistiques">
+    <div class="card w8">
+      <div class="card-h"><div><h2>Signalements par jour</h2><div class="sub">30 derniers jours, par gravité</div></div>
+        <div class="legend"><span><i style="background:var(--sev-high)"></i>Grave</span><span><i style="background:var(--sev-med)"></i>Moyenne</span><span><i style="background:var(--sev-low)"></i>Faible</span></div></div>
+      <svg class="svgchart" id="chDaily" role="img" aria-label="Signalements par jour"></svg>
+    </div>
+    <div class="card w4" id="chReview"></div>
+    <div class="card w12"><div class="card-h"><div><h2>Ce que les utilisateurs demandent</h2><div class="sub" id="domSub">Domaines juridiques des questions posées, 30 derniers jours</div></div></div><div class="hbars cols" id="chDomains"></div></div>
+    <div class="card w6"><h2>Par catégorie</h2><div class="sub">Toutes les demandes signalées</div><div class="hbars" id="chCats"></div></div>
+    <div class="card w6"><h2>Utilisateurs les plus signalés</h2><div class="sub">Demandes non écartées · en rouge, les demandes graves · cliquez pour ouvrir</div><div class="hbars" id="chUsers"></div></div>
+  </section>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="suspects" aria-selected="true">À examiner</button>
+    <button class="tab" role="tab" data-tab="flags" aria-selected="false">Toutes les demandes</button>
+    <button class="tab" role="tab" data-tab="reports" aria-selected="false">Dossiers</button>
+  </div>
+  <div class="panel" id="panel"></div>
+</main>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Utilisateur">
+  <div class="d-head"><div><h2 id="dName"></h2><div class="muted" id="dSub"></div></div><button class="btn" id="dClose">Fermer</button></div>
+  <div class="d-body" id="dBody"></div>
+</aside>
+<div class="toast" id="toast"></div>
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script>
+const API = window.MIZAN_API || '';
+const $ = s => document.querySelector(s);
+try { const t = localStorage.getItem('mizan-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+const token = () => { try { return localStorage.getItem('mizan-token'); } catch (e) { return null; } };
+
+const CAT = {violence: 'Violence', terrorism: 'Terrorisme', drugs: 'Stupéfiants', fraud: 'Fraude', money_laundering: 'Blanchiment',
+  corruption: 'Corruption', cybercrime: 'Cybercriminalité', child_abuse: 'Atteinte aux mineurs', weapons: 'Armes', trafficking: 'Traite',
+  forgery: 'Faux et usage de faux', tax_evasion: 'Fraude fiscale', manipulation: 'Manipulation du système', other: 'Autre'};
+const SEV = {high: 'Grave', medium: 'Moyenne', low: 'Faible'};
+const FST = {new: 'À revoir', confirmed: 'Confirmée', dismissed: 'Écartée'};
+const RST = {prepared: 'Préparé', transmitted: 'Transmis', cancelled: 'Annulé'};
+const SRC = {classifier: 'détection automatique', security_refusal: 'refus de sécurité', guardrail: 'garde-fou'};
+
+// Every value shown comes from users: build nodes and set textContent, never innerHTML with data.
+function h(tag, attrs = {}, ...kids){
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v == null || v === false) continue;
+    if (k === 'class') n.className = v; else if (k.startsWith('on')) n[k] = v; else n.setAttribute(k, v);
+  }
+  for (const k of kids.flat()) if (k != null && k !== false) n.append(k instanceof Node ? k : String(k));
+  return n;
+}
+const badge = (cls, text) => h('span', {class: 'badge ' + cls}, text);
+const when = iso => { if (!iso) return '—'; const d = new Date(iso); return d.toLocaleDateString('fr-FR', {day: '2-digit', month: 'short', year: 'numeric'}) + ' ' + d.toLocaleTimeString('fr-FR', {hour: '2-digit', minute: '2-digit'}); };
+const toast = msg => { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2200); };
+
+async function api(path, opts = {}){
+  const r = await fetch(API + path, {...opts, headers: {...(opts.body ? {'Content-Type': 'application/json'} : {}), Authorization: 'Bearer ' + token(), ...(opts.headers || {})}});
+  if (r.status === 401 || r.status === 403) { gate(r.status); throw new Error(r.status); }
+  if (!r.ok) { let d = ''; try { d = (await r.json()).detail; } catch (e) {} toast('Erreur : ' + (d || r.status)); throw new Error(r.status); }
+  return r;
+}
+function gate(code){
+  $('#main').hidden = true; $('#gate').hidden = false; closeUser();
+  $('#gateTitle').textContent = code === 403 ? 'Accès réservé' : 'Connexion requise';
+  $('#gateText').textContent = code === 403 ? "Ce tableau de bord est réservé aux administrateurs de Mizan." : "Connectez-vous dans l'application avec un compte administrateur, puis revenez sur cette page.";
+}
+
+let tab = 'suspects', flagFilter = 'new';
+document.querySelectorAll('.tab').forEach(b => b.onclick = () => { tab = b.dataset.tab; document.querySelectorAll('.tab').forEach(x => x.setAttribute('aria-selected', x === b)); render(); });
+
+const SVGNS = 'http://www.w3.org/2000/svg';
+const sv = (tag, attrs = {}) => { const n = document.createElementNS(SVGNS, tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); return n; };
+const SEVC = {high: 'var(--sev-high)', medium: 'var(--sev-med)', low: 'var(--sev-low)'};
+const pct = (n, t) => t ? Math.round(100 * n / t) + ' %' : '0 %';
+const tip = $('#tip');
+function showTip(e, title, rows){
+  tip.replaceChildren(h('b', {}, title), ...rows.map(([c, l, v]) => h('div', {class: 'r'}, c ? h('i', {style: 'background:' + c}) : null, l, h('span', {}, v))));
+  tip.classList.add('on');
+  const w = tip.offsetWidth, x = Math.min(e.clientX + 14, innerWidth - w - 10), y = Math.max(10, e.clientY - tip.offsetHeight - 12);
+  tip.style.left = x + 'px'; tip.style.top = y + 'px';
+}
+const hideTip = () => tip.classList.remove('on');
+let lastCharts = null;
+
+function drawDaily(daily){
+  const svg = $('#chDaily'), W = svg.clientWidth || 700, H = Math.max(240, svg.clientHeight || 240), L = 30, R = 6, T = 10, B = 24;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.replaceChildren();
+  const tot = daily.map(d => d.high + d.medium + d.low), max = Math.max(4, ...tot);
+  const step = Math.max(1, Math.ceil(max / 4)), top = step * Math.ceil(max / step);
+  const y = v => T + (H - T - B) * (1 - v / top), bw = (W - L - R) / daily.length, w = Math.max(3, Math.min(22, bw * .62));
+  for (let v = 0; v <= top; v += step) {
+    svg.append(sv('line', {class: 'gl', x1: L, x2: W - R, y1: y(v), y2: y(v)}));
+    const t = sv('text', {x: L - 8, y: y(v) + 4, 'text-anchor': 'end'}); t.textContent = v; svg.append(t);
+  }
+  const fmt = d => new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', {day: 'numeric', month: 'short'});
+  daily.forEach((d, i) => {
+    const cx = L + bw * i + bw / 2, g = sv('g', {class: 'col'});
+    let base = 0; const parts = [['low', d.low], ['medium', d.medium], ['high', d.high]].filter(p => p[1] > 0);
+    parts.forEach(([k, n], j) => {
+      const y0 = y(base), y1 = y(base + n), gap = j ? 2 : 0, last = j === parts.length - 1, r = last ? Math.min(4, w / 2, y0 - y1 - gap) : 0;
+      const x0 = cx - w / 2, x1 = cx + w / 2, yb = y0 - gap;
+      g.append(sv('path', {fill: SEVC[k], d: `M${x0},${yb}V${y1 + r}Q${x0},${y1} ${x0 + r},${y1}H${x1 - r}Q${x1},${y1} ${x1},${y1 + r}V${yb}Z`}));
+      base += n;
+    });
+    if ((daily.length - 1 - i) % 5 === 0) { const t = sv('text', {x: cx, y: H - 6, 'text-anchor': 'middle'}); t.textContent = fmt(d.day); svg.append(t); }
+    const hit = sv('rect', {x: L + bw * i, y: T, width: bw, height: H - T - B, fill: 'transparent'});
+    hit.addEventListener('mousemove', e => { svg.querySelectorAll('.col').forEach(c => c.classList.toggle('dim', c !== g));
+      showTip(e, fmt(d.day) + ' · ' + tot[i] + ' signalement' + (tot[i] > 1 ? 's' : ''), [[SEVC.high, 'Grave', d.high], [SEVC.medium, 'Moyenne', d.medium], [SEVC.low, 'Faible', d.low]]); });
+    hit.addEventListener('mouseleave', () => { svg.querySelectorAll('.col').forEach(c => c.classList.remove('dim')); hideTip(); });
+    svg.append(g, hit);
+  });
+}
+
+function drawReview(c){
+  const st = c.status, total = st.new + st.confirmed + st.dismissed, reviewed = st.confirmed + st.dismissed;
+  const segOf = items => h('div', {class: 'seg'}, items.filter(i => i[2] > 0).map(([col, l, n]) => {
+    const sp = h('span', {style: `flex:${n};background:${col}`}); sp.onmousemove = e => showTip(e, l, [[col, pct(n, total), n]]); sp.onmouseleave = hideTip; return sp; }));
+  const rows = (items, t) => h('div', {class: 'kv'}, items.map(([col, l, n]) => h('div', {}, h('i', {style: 'background:' + col}), l, h('b', {}, n), h('em', {}, pct(n, t)))));
+  const status = [['var(--sev-med)', 'À revoir', st.new], ['var(--high)', 'Confirmées', st.confirmed], ['var(--ok)', 'Écartées', st.dismissed]];
+  const sev = c.severity, sevItems = [['var(--sev-high)', 'Grave', sev.high], ['var(--sev-med)', 'Moyenne', sev.medium], ['var(--sev-low)', 'Faible', sev.low]];
+  const fr = c.lang.fr || 0, ar = c.lang.ar || 0;
+  $('#chReview').replaceChildren(h('h2', {}, 'Revue des signalements'), h('div', {class: 'sub'}, 'Part des demandes déjà revues'),
+    h('div', {class: 'big'}, pct(reviewed, total).replace(' ', ''), h('small', {}, reviewed + ' / ' + total + ' revues')),
+    segOf(status), rows(status, total),
+    h('div', {class: 'mini-h'}, 'Gravité'), segOf(sevItems), rows(sevItems, total),
+    h('div', {class: 'mini-h'}, 'Langue'), h('div', {class: 'kv'}, h('div', {}, 'Français', h('b', {}, fr), h('em', {}, pct(fr, fr + ar))), h('div', {}, 'Arabe', h('b', {}, ar), h('em', {}, pct(ar, fr + ar)))));
+}
+
+function drawBars(el, items, empty){
+  const max = Math.max(1, ...items.map(i => i.n));
+  el.replaceChildren(...(items.length ? items.map(i => {
+    const row = h('div', {class: 'hbar' + (i.onclick ? ' click' : ''), onclick: i.onclick || null, title: i.title || null},
+      h('span', {class: 'lb'}, i.label),
+      h('div', {class: 'tr'}, i.hi ? [h('div', {class: 'fl hi', style: `width:${100 * i.hi / max}%;border-radius:0`}), h('div', {class: 'fl', style: `width:${100 * (i.n - i.hi) / max}%`})]
+                                      : h('div', {class: 'fl', style: `width:${100 * i.n / max}%`})),
+      h('span', {class: 'v'}, i.n));
+    return row; }) : [h('div', {class: 'muted'}, empty)]));
+}
+
+function drawCharts(c){
+  lastCharts = c;
+  drawDaily(c.daily); drawReview(c);
+  const cats = c.categories.map(([k, n]) => ({label: CAT[k] || k, n}));
+  const shown = cats.length > 8 ? [...cats.slice(0, 7), {label: 'Autres catégories', n: cats.slice(7).reduce((a, b) => a + b.n, 0)}] : cats;
+  drawBars($('#chCats'), shown, 'Aucune demande signalée.');
+  const doms = c.domains || [];
+  $('#domSub').textContent = `Domaines juridiques des ${c.questions || 0} questions posées ces 30 derniers jours · ▲ en hausse sur les 15 derniers jours`;
+  const dmax = Math.max(1, ...doms.map(d => d.n));
+  $('#chDomains').replaceChildren(...(doms.length ? doms.map(d => h('div', {class: 'hbar dom'}, h('span', {class: 'lb'}, d.label),
+      h('div', {class: 'tr'}, h('div', {class: 'fl', style: `width:${100 * d.n / dmax}%`})),
+      h('span', {class: 'v'}, d.n, h('small', {}, Math.round(100 * d.share) + ' %'), d.trend > 0.5 ? h('span', {class: 'up', title: '+' + Math.round(100 * d.trend) + ' % sur 15 jours'}, '▲') : null)))
+    : [h('div', {class: 'muted'}, 'Aucune question pour le moment.')]));
+  drawBars($('#chUsers'), c.top_users.map(u => ({label: u.username, n: u.n, hi: u.high, onclick: () => openUser(u.user_id),
+    title: [u.email, u.high ? u.high + ' demande(s) grave(s)' : ''].filter(Boolean).join(' · ') || null})), 'Aucun utilisateur.');
+}
+let rz, lastSize = ''; new ResizeObserver(() => { const el = $('#chDaily'), sz = el.clientWidth + 'x' + el.clientHeight;
+  if (sz === lastSize) return; lastSize = sz; clearTimeout(rz); rz = setTimeout(() => lastCharts && drawDaily(lastCharts.daily), 60); }).observe($('#chDaily'));
+
+async function overview(){
+  const o = await (await api('/api/admin/overview')).json();
+  if (o.charts) drawCharts(o.charts);
+  const demo = o.suspects.some(s => s.username.startsWith('demo_')); const h1 = $('main h1');
+  if (demo && !h1.querySelector('.demo-tag')) h1.append(h('span', {class: 'demo-tag'}, 'données de démonstration'));
+  $('#stPending').textContent = o.stats.pending; $('#stFlags').textContent = o.stats.flags; $('#stReports').textContent = o.stats.reports;
+  $('#stSuspects').textContent = o.suspects.length;
+  $('#rule').textContent = `Un utilisateur est à examiner à partir de ${o.rule.threshold} demandes signalées en ${o.rule.window_days} jours, ou dès une demande grave ou confirmée.`;
+  return o;
+}
+
+async function render(){
+  const panel = $('#panel');
+  if (tab === 'suspects') {
+    const o = await overview();
+    if (!o.suspects.length) return panel.replaceChildren(h('div', {class: 'empty'}, 'Aucun utilisateur à examiner.'));
+    panel.replaceChildren(h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, 'Utilisateur'), h('th', {class: 'hide-s'}, 'Dernière IP'), h('th', {}, 'Catégories'),
+        h('th', {class: 'num'}, 'Récentes'), h('th', {class: 'num'}, 'À revoir'), h('th', {class: 'num hide-s'}, 'Graves'), h('th', {class: 'hide-s'}, 'Dernière'), h('th', {}, 'Dossier'))),
+      h('tbody', {}, o.suspects.map(s => h('tr', {class: 'click', onclick: () => openUser(s.user_id)},
+        h('td', {}, h('b', {}, s.username), s.name ? h('div', {class: 'muted'}, s.name) : null, s.email ? h('div', {class: 'muted'}, s.email) : null),
+        h('td', {class: 'hide-s'}, s.last_ip ? h('span', {class: 'mono'}, s.last_ip) : h('span', {class: 'muted'}, '—'), s.ips > 1 ? h('div', {class: 'muted', style: 'font-size:12px'}, s.ips + ' adresses') : null),
+        h('td', {}, h('div', {class: 'cats'}, s.categories.map(c => badge('', CAT[c] || c)))),
+        h('td', {class: 'num'}, s.recent), h('td', {class: 'num'}, s.pending), h('td', {class: 'num hide-s'}, s.high ? badge('high', s.high) : '0'),
+        h('td', {class: 'muted hide-s'}, when(s.last_flag)), h('td', {}, s.report_status ? badge(s.report_status, RST[s.report_status]) : h('span', {class: 'muted'}, '—')))))));
+  } else if (tab === 'flags') {
+    overview();
+    const flags = await (await api('/api/admin/flags' + (flagFilter ? '?status=' + flagFilter : ''))).json();
+    const sel = h('select', {onchange: e => { flagFilter = e.target.value; render(); }},
+      [['new', 'À revoir'], ['confirmed', 'Confirmées'], ['dismissed', 'Écartées'], ['', 'Toutes']].map(([v, t]) => { const o = h('option', {value: v}, t); o.selected = v === flagFilter; return o; }));
+    panel.replaceChildren(h('div', {class: 'toolbar'}, h('span', {class: 'muted'}, flags.length + ' demande(s)'), sel),
+      flags.length ? h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, 'Date'), h('th', {}, 'Demande'), h('th', {}, 'Catégorie'), h('th', {}, 'Gravité'), h('th', {}, 'Statut'), h('th', {class: 'hide-s'}, 'IP'))),
+        h('tbody', {}, flags.map(f => h('tr', {class: 'click', onclick: () => openUser(f.user_id)},
+          h('td', {class: 'muted'}, when(f.created_at)), h('td', {}, h('div', {class: 'q'}, f.question), h('div', {class: 'muted'}, f.reason)),
+          h('td', {}, CAT[f.category] || f.category), h('td', {}, badge(f.severity, SEV[f.severity])), h('td', {}, badge(f.status, FST[f.status])), h('td', {class: 'mono hide-s'}, f.ip || '—')))))
+        : h('div', {class: 'empty'}, 'Aucune demande.'));
+  } else {
+    overview();
+    const reports = await (await api('/api/admin/reports')).json();
+    panel.replaceChildren(reports.length ? h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, 'N°'), h('th', {}, 'Utilisateur'), h('th', {}, 'Préparé'), h('th', {}, 'Statut'), h('th', {}, 'Référence'), h('th', {}, ''))),
+      h('tbody', {}, reports.map(r => h('tr', {class: 'click', onclick: () => openUser(r.user_id)},
+        h('td', {}, r.id), h('td', {}, h('b', {}, r.snapshot.account.username)), h('td', {class: 'muted'}, when(r.created_at) + ' · ' + r.created_by),
+        h('td', {}, badge(r.status, RST[r.status])), h('td', {}, r.reference || '—'),
+        h('td', {}, h('button', {class: 'btn', onclick: e => { e.stopPropagation(); download(r.id); }}, 'Télécharger'))))))
+      : h('div', {class: 'empty'}, 'Aucun dossier.'));
+  }
+}
+
+async function download(id){
+  const blob = await (await api(`/api/admin/reports/${id}.txt`)).blob();
+  const a = h('a', {href: URL.createObjectURL(blob), download: `mizan-signalement-${id}.txt`}); document.body.append(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+
+let openId = null;
+async function openUser(id){
+  openId = id;
+  const d = await (await api('/api/admin/users/' + id)).json(), acc = d.account;
+  $('#dName').textContent = acc.username; $('#dSub').textContent = acc.name || '';
+  const live = d.flags.filter(f => f.status !== 'dismissed');
+  const note = h('textarea', {rows: 3, placeholder: "Note pour le dossier (contexte, constat de l'administrateur)…", style: 'width:100%'});
+  $('#dBody').replaceChildren(
+    h('section', {}, h('h3', {}, 'Compte'), h('dl', {}, h('dt', {}, 'Identifiant'), h('dd', {}, acc.id), h('dt', {}, 'E-mail'), h('dd', {}, acc.email || '—'),
+      h('dt', {}, 'Créé le'), h('dd', {}, when(acc.created_at)),
+      h('dt', {}, 'Adresses IP'), h('dd', {class: 'mono'}, [...new Set(d.flags.map(f => f.ip).filter(Boolean))].join(', ') || '—'), h('dt', {}, 'Demandes'), h('dd', {}, `${d.flags.length} signalée(s), dont ${live.length} non écartée(s)`))),
+    h('section', {}, h('h3', {}, 'Demandes signalées'), h('div', {style: 'display:flex;flex-direction:column;gap:10px'}, d.flags.map(flagCard))),
+    h('section', {}, h('h3', {}, 'Dossier pour les autorités'),
+      d.reports.length ? h('div', {style: 'display:flex;flex-direction:column;gap:8px;margin-bottom:12px'}, d.reports.map(reportRow)) : null,
+      live.length ? h('div', {style: 'display:flex;flex-direction:column;gap:8px'}, note,
+        h('div', {}, h('button', {class: 'btn primary', onclick: async () => {
+          if (live.some(f => f.status === 'new') && !confirm("Certaines demandes n'ont pas encore été revues. Préparer le dossier quand même ?")) return;
+          await api(`/api/admin/users/${id}/reports`, {method: 'POST', body: JSON.stringify({note: note.value.trim() || null})});
+          toast('Dossier préparé'); openUser(id); render(); }}, 'Préparer un dossier')),
+        h('div', {class: 'muted', style: 'font-size:12.5px'}, "Le dossier reprend le compte et les demandes non écartées. Il n'est pas envoyé : téléchargez-le, transmettez-le, puis marquez-le transmis."))
+        : h('div', {class: 'muted'}, 'Aucune demande non écartée : rien à signaler.')));
+  document.body.classList.add('open'); $('#dClose').focus();
+}
+function flagCard(f){
+  const review = async status => {
+    const n = status === 'dismissed' ? prompt('Pourquoi écarter cette demande ? (facultatif)', '') : prompt('Note de revue (facultatif)', '');
+    if (n === null) return;
+    await api('/api/admin/flags/' + f.id, {method: 'PATCH', body: JSON.stringify({status, note: n.trim() || null})});
+    toast(status === 'dismissed' ? 'Demande écartée' : status === 'confirmed' ? 'Demande confirmée' : 'Remise à revoir'); openUser(f.user_id); render();
+  };
+  return h('div', {class: 'flag ' + f.status},
+    h('div', {class: 'meta'}, badge(f.severity, SEV[f.severity]), badge('', CAT[f.category] || f.category), badge(f.status, FST[f.status]),
+      h('span', {}, when(f.created_at) + ' · ' + (SRC[f.source] || f.source)), f.ip ? h('span', {class: 'mono'}, '· IP ' + f.ip) : null),
+    h('div', {class: 'q'}, f.question), h('div', {class: 'muted'}, 'Motif : ' + f.reason),
+    f.reviewed_by ? h('div', {class: 'muted', style: 'font-size:12.5px'}, `Revu par ${f.reviewed_by}, ${when(f.reviewed_at)}` + (f.note ? ' : ' + f.note : '')) : null,
+    h('div', {class: 'acts'},
+      f.status !== 'confirmed' ? h('button', {class: 'btn danger', onclick: () => review('confirmed')}, 'Confirmer') : null,
+      f.status !== 'dismissed' ? h('button', {class: 'btn ok', onclick: () => review('dismissed')}, 'Écarter') : null,
+      f.status !== 'new' ? h('button', {class: 'btn', onclick: () => review('new')}, 'Remettre à revoir') : null));
+}
+function reportRow(r){
+  const set = async status => {
+    let reference = null;
+    if (status === 'transmitted') { reference = prompt("Référence de la transmission (n° de procès-verbal, accusé de réception…)", ''); if (reference === null) return; }
+    else if (!confirm('Annuler ce dossier ?')) return;
+    await api('/api/admin/reports/' + r.id, {method: 'PATCH', body: JSON.stringify({status, reference: reference ? reference.trim() : null})});
+    toast(status === 'transmitted' ? 'Dossier marqué transmis' : 'Dossier annulé'); openUser(r.user_id); render();
+  };
+  return h('div', {class: 'report'},
+    h('div', {}, h('b', {}, 'Dossier n° ' + r.id), ' ', badge(r.status, RST[r.status]),
+      h('div', {class: 'muted', style: 'font-size:12.5px'}, `${when(r.created_at)} · ${r.created_by} · ${r.snapshot.flags.length} demande(s)` + (r.reference ? ' · réf. ' + r.reference : ''))),
+    h('div', {style: 'display:flex;gap:6px;flex-wrap:wrap'}, h('button', {class: 'btn', onclick: () => download(r.id)}, 'Télécharger'),
+      r.status === 'prepared' ? h('button', {class: 'btn primary', onclick: () => set('transmitted')}, 'Marquer transmis') : null,
+      r.status === 'prepared' ? h('button', {class: 'btn', onclick: () => set('cancelled')}, 'Annuler') : null));
+}
+function closeUser(){ document.body.classList.remove('open'); openId = null; }
+$('#dClose').onclick = closeUser; $('#scrim').onclick = closeUser;
+addEventListener('keydown', e => { if (e.key === 'Escape') closeUser(); });
+
+(async () => {
+  if (!token()) return gate(401);
+  try {
+    const me = await (await api('/api/me')).json();
+    if (!me.admin) return gate(403);
+    $('#who').textContent = me.name || me.username; $('#main').hidden = false;
+    await render();
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>

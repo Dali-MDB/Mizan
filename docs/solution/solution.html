@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Mizan — Solution document</title>
+<style>
+@font-face{font-family:"Serif";src:url(../../backend/mizan_api/pdf/fonts/source-serif-4-latin-400-normal.woff);font-weight:400}
+@font-face{font-family:"Serif";src:url(../../backend/mizan_api/pdf/fonts/source-serif-4-latin-400-italic.woff);font-weight:400;font-style:italic}
+@font-face{font-family:"Serif";src:url(../../backend/mizan_api/pdf/fonts/source-serif-4-latin-600-normal.woff);font-weight:600}
+@font-face{font-family:"Serif";src:url(../../backend/mizan_api/pdf/fonts/source-serif-4-latin-700-normal.woff);font-weight:700}
+@font-face{font-family:"Naskh";src:url(../../backend/mizan_api/pdf/fonts/noto-naskh-arabic-arabic-400-normal.woff)}
+@page{size:A4;margin:22mm 20mm 20mm;@bottom-right{content:"Mizan · " counter(page) " / " counter(pages);font:7.5pt sans-serif;color:#777}}
+@page:first{@bottom-right{content:none}}
+html{font:10.4pt/1.55 "Serif","Naskh",serif;color:#161616}
+h1{font:700 30pt/1.1 "Serif";margin:0 0 3mm}
+h2{font:700 15pt "Serif";margin:9mm 0 3mm;padding-bottom:1.5mm;border-bottom:1.2pt solid #E5A800;page-break-after:avoid}
+h2 .n{color:#C99200;margin-right:2mm}
+h3{font:600 11pt "Serif";margin:5mm 0 1.5mm;page-break-after:avoid}
+p{margin:0 0 2.6mm;text-align:justify}
+ul{margin:0 0 3mm;padding-left:5mm} li{margin:0 0 1.2mm}
+.cover{height:245mm;display:flex;flex-direction:column;justify-content:center;page-break-after:always}
+.cover img{height:20mm;width:auto;align-self:flex-start;margin-bottom:8mm}
+.cover .k{font:600 8pt sans-serif;letter-spacing:1.4pt;text-transform:uppercase;color:#8a6a00}
+.cover .lede{font-size:13pt;color:#444;max-width:150mm;margin-top:3mm}
+.cover .facts{margin-top:14mm;display:flex;gap:6mm}
+.cover .facts div{flex:1;border-top:1.2pt solid #111;padding-top:2mm;font-size:9pt;color:#444}
+.cover .facts b{display:block;font:700 18pt "Serif";color:#111}
+.cover .meta{margin-top:16mm;font-size:9pt;color:#666}
+table{width:100%;border-collapse:collapse;margin:2mm 0 4mm;font-size:9.4pt}
+th{text-align:left;font:600 8pt sans-serif;text-transform:uppercase;letter-spacing:.6pt;color:#555;border-bottom:1pt solid #111;padding:1.6mm 2mm}
+tr{page-break-inside:avoid}
+td{border-bottom:.4pt solid #ccc;padding:1.8mm 2mm;vertical-align:top}
+.box{background:#FBF5E3;border-left:2.5pt solid #E5A800;padding:3mm 4mm;margin:3mm 0 4mm;page-break-inside:avoid}
+.box p:last-child{margin:0}
+.flow{display:flex;gap:2mm;margin:3mm 0 4mm;font-size:8.6pt;page-break-inside:avoid}
+.flow div{flex:1;border:.7pt solid #bbb;border-radius:2mm;padding:2mm;text-align:center}
+.flow b{display:block;font-size:9.2pt;margin-bottom:.6mm}
+.muted{color:#666;font-size:9pt}
+.ar{font-family:"Naskh";direction:rtl}
+.fig{margin:3mm 0 1.5mm;page-break-inside:avoid}.fig img{width:100%}
+.cap{font-size:8.6pt;color:#666;margin:0 0 4mm;text-align:center}
+.grid{display:flex;flex-wrap:wrap;gap:3mm;margin:2mm 0 4mm}
+.card{width:calc(50% - 1.5mm);box-sizing:border-box;border:.7pt solid #ddd;border-top:2pt solid #E5A800;border-radius:2mm;padding:2.6mm 3.2mm;page-break-inside:avoid;font-size:9.4pt;line-height:1.45}
+.card b{display:block;font-size:10.2pt;margin-bottom:.8mm}
+.card .ex{display:block;margin-top:1.2mm;color:#666;font-size:8.6pt}
+del.c{color:#9B1C1C;background:#FBE4E1}ins.c{color:#14532D;background:#DDF3E4;text-decoration:none;font-weight:600}
+</style></head><body>
+
+<section class="cover">
+  <img src="../../backend/mizan_api/pdf/logo.svg" alt="">
+  <div class="k">DevFest 2026 · Algerian Legal Workbench challenge · Melio team</div>
+  <h1>Mizan <span class="ar" style="font-size:24pt;color:#8a6a00">ميزان</span></h1>
+  <p class="lede">An Algerian legal assistant that answers, checks documents and drafts them from the Journal Officiel only, in French and Arabic, and proves every sentence with a clickable source.</p>
+  <div class="facts">
+    <div><b>1,235</b>gazette issues, 2020 → Nov 2026, FR + AR</div>
+    <div><b>156,038</b>passages, one per article, with legal status</div>
+    <div><b>36 / 40</b>on our scored test set; 14 / 14 edge cases</div>
+  </div>
+  <p class="meta">Repository: github.com/rafa-houssam/Melio_team (MIT) · Run: <code>run tasks.json answers.json</code></p>
+</section>
+
+<h2><span class="n">1</span>Problem scoping</h2>
+<p>Algerian law is published in the <i>Journal Officiel de la République Algérienne</i> (JORADP): hundreds of issues a year, each a scanned-quality PDF of decrees, orders and laws, in Arabic and French. A law is then amended, completed or repealed by later texts, often several times. To know what the rule <i>is today</i>, someone has to find the right text, the right article, and every later text that changed it.</p>
+<p>This hurts three groups in particular:</p>
+<ul>
+  <li><b>Citizens</b> who need one precise answer (a deadline, a right, a document to bring) and cannot read a gazette.</li>
+  <li><b>Small businesses</b> that must write internal rules, contracts or applications that comply with texts they have never seen, without an in-house lawyer.</li>
+  <li><b>Legal professionals and students</b> who spend their time locating and cross-checking articles rather than reasoning about them.</li>
+</ul>
+<p>General AI chatbots make this worse, not better: they answer fluently, cite articles that do not exist, mix French or Moroccan law with Algerian law, and give no way to check. In law, an unverifiable answer is worthless and a wrong one is dangerous.</p>
+<div class="box"><p><b>Problem statement.</b> Give anyone an answer about Algerian law that is correct <i>and</i> checkable in one click, refuse honestly when the gazette does not cover the question, and go beyond questions: check a user's document against the law and draft compliant documents.</p></div>
+
+<h2><span class="n">2</span>Existing solutions</h2>
+<table>
+<tr><th style="width:27%">Option</th><th>What it gives</th><th style="width:36%">Where it falls short</th></tr>
+<tr><td><b>joradp.dz</b> (official site)</td><td>Every issue as a PDF, with an index of texts.</td><td>You must already know which text to look for; no answer, no link between a text and the texts that amended it.</td></tr>
+<tr><td><b>Lawyers and legal advisers</b></td><td>Reliable, tailored advice.</td><td>Costly and slow for everyday questions; not available to most citizens or very small businesses.</td></tr>
+<tr><td><b>Paid legal databases</b></td><td>Consolidated texts and search for professionals.</td><td>Subscription-priced, built for experts, no plain-language answers or drafting.</td></tr>
+<tr><td><b>General AI chatbots</b></td><td>Instant, fluent answers in any language.</td><td>No grounding in the Algerian gazette, invented references, no proof, no notion of a repealed text.</td></tr>
+</table>
+
+<h2><span class="n">3</span>What's new</h2>
+<h3>Our innovation</h3>
+<p>Most legal chatbots put a language model in front of a search engine and hope. Mizan treats the model as a <b>suspect, not a source</b>: it may only make claims it can tie to a retrieved passage, a second model checks each claim, and the references the user sees are built by code, not written by the model.</p>
+<div class="grid">
+  <div class="card"><b>Proof by construction</b>The model outputs claims with passage IDs; text names, article numbers, gazette issue and page come from the collection's metadata. An invented reference cannot reach the user.</div>
+  <div class="card"><b>Cross-model verification</b>A Judge from another model family (Gemma vs Qwen) checks every claim against its passage and the chapter it sits in, and sends the answer back with precise issues. A timeout never counts as approval.</div>
+  <div class="card"><b>The law as it stands today</b>6,257 links extracted between texts (repeals, amends, completes) give each article its status on 30 Nov 2026; the agent must say when a text was changed, and by what.</div>
+  <div class="card"><b>One agent, any task</b>Five request-agnostic tools answer questions, check a document clause by clause, or draft one, in French or Arabic; new task formats need no new code.</div>
+  <div class="card"><b>Drafting that makes wishes lawful</b>Ask for internal rules with your own rules: Mizan writes the full document, keeps what is lawful, rewrites what is not (e.g. "dismissal after 3 days late" → the mandatory disciplinary procedure) and says why, with the article.</div>
+  <div class="card"><b>Visible corrections</b>When it corrects your contract or note, removed words are <del class="c">struck out</del> and new ones <ins class="c">highlighted</ins>, each with its article, in the chat and in the PDF.<span class="ex">Tested on a co-production contract and a magistrates' internal note.</span></div>
+</div>
+
+<h3>Architecture</h3>
+<div class="fig"><img src="arch.svg" alt="Mizan architecture"></div>
+<p class="cap">Figure 1 · The web app and the competition command share the same verified pipeline. Every model sits behind an OpenAI-compatible gateway, per role.</p>
+<p>The <b>collection</b> is rebuilt from joradp.dz by our scripts: a structure-aware parser reads each issue's table of contents and splits it into one passage per article, keeping the chapter, the text's type, number and date, and the PDF page. <b>Search</b> is hybrid (multilingual embeddings and keywords, fused), and each query is also rewritten in the gazette's own style by a small model, which raised the share of questions whose article is found from 71 % to 77 %. The <b>backend</b> adds what a real service needs: accounts, follow-up questions, moderation, trends, tone and PDF exports.</p>
+
+<h3>Life of an answer</h3>
+<div class="fig"><img src="answer.svg" alt="Answer life-cycle"></div>
+<p class="cap">Figure 2 · Only an approved answer is shown; what cannot be proven becomes an honest refusal.</p>
+<ul>
+  <li><b>The model never writes a citation.</b> References (text, number, article, issue, page) are built from the passages' metadata, so an invented article number is impossible.</li>
+  <li><b>Legal status on 30 November 2026.</b> 6,257 extracted links (repeals, amends, completes) let the agent say when an article was changed, and by what.</li>
+  <li><b>Honest refusals.</b> Outside the gazette (foreign law, texts before 2020, missing data) it says so instead of guessing: 14 / 14 on our edge-case set (refusals, injections, invented references).</li>
+  <li><b>One agent, any request.</b> The same tools answer a question, check a contract clause by clause, or draft a document; task files with new fields or new request types are still handled.</li>
+</ul>
+<h3>Built for real users, not only for a benchmark</h3>
+<ul>
+  <li><b>Bilingual by design:</b> French and Arabic interface, answers in the user's language, the Arabic and French editions of the same text linked.</li>
+  <li><b>Waiting made visible:</b> while an answer is prepared, the chat shows each step (analysing, searching the gazette, reading articles, checking sources).</li>
+  <li><b>Document check and drafting:</b> upload a PDF or Word contract to get missing or non-compliant clauses with the article; ask for internal rules and get a complete document, with the user's wishes made lawful, downloadable as a PDF with its legal basis in an annex.</li>
+  <li><b>Tone adapted to the reader:</b> simple, business, student or lawyer, chosen or taken from the user's profile; only the explanation changes, never the sources.</li>
+  <li><b>Trends and AI suggestions:</b> the domains people ask about most, rising topics, and suggested questions written by a small model (personal details removed).</li>
+  <li><b>Responsible operation:</b> a moderation dashboard (flags by severity, review, user history) and exportable consultation reports.</li>
+</ul>
+<h3>Measured, one change at a time</h3>
+<table>
+<tr><th>Set</th><th>What it tests</th><th style="width:18%">Score</th></tr>
+<tr><td>test40</td><td>26 questions, 7 document checks, 7 drafting briefs, French and Arabic</td><td><b>36 / 40</b></td></tr>
+<tr><td>older15</td><td>texts from 2020–2023, never used for tuning</td><td><b>14 / 15</b></td></tr>
+<tr><td>edge</td><td>refusals, prompt injections, invented references</td><td><b>14 / 14</b></td></tr>
+<tr><td>retrieval (31 queries)</td><td>right article in the top 8, with query rewriting</td><td><b>77 %</b> (was 71 %)</td></tr>
+</table>
+
+<h2><span class="n">4</span>Impact model</h2>
+<table>
+<tr><th style="width:22%">Who</th><th>Before</th><th>With Mizan</th></tr>
+<tr><td>Citizen</td><td>Asks around, or pays for a consultation, for a simple rule.</td><td>A plain-language answer in their language in about 30 seconds, with the official page to show.</td></tr>
+<tr><td>Small business</td><td>Copies a template of unknown origin, or does without.</td><td>A complete draft document and a clause-by-clause check, with what to verify before signing.</td></tr>
+<tr><td>Lawyer, student</td><td>Hours locating articles and checking later amendments.</td><td>The article, its status and its source in one step; time goes to reasoning.</td></tr>
+<tr><td>Public institutions</td><td>Repeated questions at counters and on the phone.</td><td>A first answer online, and data on which topics people struggle with (trends dashboard).</td></tr>
+</table>
+<p><b>How we will measure impact</b> (indicators, not results yet): questions answered with a source, share of answers whose source the user opened, refusal rate and its reasons, documents checked or drafted, and user feedback on usefulness. The scoring scripts in the repository already measure answer accuracy and citation precision on every change.</p>
+<p><b>Safeguards.</b> Mizan does not replace a lawyer: every exported document carries a notice to have it reviewed, drafts mark which clauses are legal requirements and which are proposals, and personal details are stripped from the trends.</p>
+
+<h2><span class="n">5</span>Let's launch</h2>
+<h3>Roadmap</h3>
+<table>
+<tr><th style="width:22%">When</th><th>What</th></tr>
+<tr><td>Month 1</td><td>Pilot with a small group of users (law students, a few small businesses); fix what they report; keep the collection updated automatically from joradp.dz as new issues are published.</td></tr>
+<tr><td>Months 2–4</td><td>Extend the collection before 2020 (core codes such as labour, commerce and family law), add scanned-PDF reading, faster drafting.</td></tr>
+<tr><td>Months 4–6</td><td>Partnerships: bar associations, universities, chambers of commerce, business incubators; an API for other services.</td></tr>
+</table>
+<h3>Business model (hypotheses to test in the pilot)</h3>
+<ul>
+  <li><b>Free</b> for citizens: questions with sources, within a fair monthly limit.</li>
+  <li><b>Professional</b> subscription for lawyers, firms and businesses: document checks, drafting, PDF reports, history.</li>
+  <li><b>Institutional</b> licences: universities, administrations and chambers of commerce, with their own deployment and the trends dashboard.</li>
+</ul>
+<h3>Running it</h3>
+<p>The agent runs on open-weight models through an OpenAI-compatible gateway (hosted today; a local model can replace any role with configuration only), so the service is not locked to one provider and can be hosted in Algeria. The full collection is rebuilt from joradp.dz by the scripts in the repository.</p>
+<div class="box"><p><b>Team Melio.</b> Code, collection scripts, test sets and measurements are public under the MIT licence at github.com/rafa-houssam/Melio_team.</p></div>
+</body></html>

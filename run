@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# The challenge's run command, from the root of the repository:
+#     ./run tasks.json answers.json            (Git Bash on Windows, Linux, macOS)
+# Extra options go after the two files, e.g. ./run tasks.json answers.json --resume
+# It runs the agentic workbench (legal-workbench/) with the competition settings (config/competition.yaml).
+set -euo pipefail
+if [ $# -lt 2 ]; then echo "usage: ./run tasks.json answers.json [--resume] [-v]" >&2; exit 2; fi
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+abs() { case "$1" in /*|[A-Za-z]:*) echo "$1" ;; *) echo "$PWD/$1" ;; esac; }
+TASKS="$(abs "$1")"; OUT="$(abs "$2")"; shift 2
+PY="$ROOT/legal-workbench/.venv/Scripts/python.exe"
+[ -x "$PY" ] || PY="$ROOT/legal-workbench/.venv/bin/python"
+[ -x "$PY" ] || PY="$(command -v python3 || command -v python)"
+cd "$ROOT/legal-workbench"
+exec "$PY" -m wb.cli "$TASKS" -o "$OUT" --config config/competition.yaml "$@"

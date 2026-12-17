@@ -1,0 +1,37 @@
+{
+  "_note": "Both editions use BAAI/bge-m3 (multilingual: French and Arabic), each with its own index. backend st = PyTorch, on the GPU when torch.cuda.is_available(). Questions are always embedded with what an index was built with (meta.json), whatever this file says later.",
+  "fr": {
+    "backend": "st",
+    "model": "BAAI/bge-m3",
+    "revision": "5617a9f61b028005a4858fdac845db406aefb181",
+    "query_prefix": "",
+    "passage_prefix": "",
+    "max_tokens": 1024,
+    "batch": 32,
+    "dtype": "float16",
+    "device": null,
+    "licence": "MIT",
+    "parameters": 567754752,
+    "weights_gb": 2.27,
+    "dim": 1024,
+    "source": "https://huggingface.co/BAAI/bge-m3",
+    "cost": "runs locally, free"
+  },
+  "ar": {
+    "backend": "st",
+    "model": "BAAI/bge-m3",
+    "revision": "5617a9f61b028005a4858fdac845db406aefb181",
+    "query_prefix": "",
+    "passage_prefix": "",
+    "max_tokens": 1024,
+    "batch": 32,
+    "dtype": "float16",
+    "device": null,
+    "licence": "MIT",
+    "parameters": 567754752,
+    "weights_gb": 2.27,
+    "dim": 1024,
+    "source": "https://huggingface.co/BAAI/bge-m3",
+    "cost": "runs locally, free"
+  }
+}

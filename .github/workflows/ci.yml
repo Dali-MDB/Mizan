@@ -1,0 +1,32 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: legal-workbench
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: legal-workbench/pyproject.toml
+      - run: pip install -e ".[dev]"
+      - name: ruff
+        run: ruff check .
+      - name: mypy (strict on the shared contracts)
+        run: mypy --strict wb/contracts.py
+      - name: tests (offline, no LLM, no Team 2)
+        run: pytest -q -m "not live"
+      - name: gate suite (required, never skipped)
+        run: pytest -q tests/test_gate.py
+      - name: e2e smoke on the dev tasks
+        run: python -m wb.cli run dev/tasks_dev.json -o answers.json --mode mock --config config/competition.yaml --trace-dir run
+      - name: Score the mock run (informational)
+        run: python scripts/score.py answers.json --trace run/trace.jsonl

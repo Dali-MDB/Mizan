@@ -1,0 +1,200 @@
+{
+ "_note": "Answer key for requests.json (2020-2023 issues, chosen to compare Arabic chunk collections). texts: French text and its Arabic counterpart; articles: the article the answer rests on; answer: from the French edition.",
+ "tasks": {
+  "o01": {
+   "kind": "question",
+   "language": "ar",
+   "refused": false,
+   "texts": [
+    "JO-FR-2020-019-T02",
+    "JO-AR-2020-019-T03"
+   ],
+   "articles": [
+    "8"
+   ],
+   "answer": "Moitié (1/2) de la peine pour les condamnés en matière délictuelle, sauf détenus primaires, détenus de plus de 60 ans, femmes et mineurs (D.P. 20-80, art. 8)."
+  },
+  "o02": {
+   "kind": "question",
+   "language": "ar",
+   "refused": false,
+   "texts": [
+    "JO-FR-2020-031-T04",
+    "JO-AR-2020-031-T04"
+   ],
+   "articles": [
+    "4"
+   ],
+   "answer": "De 17 heures au lendemain 7 heures (D.E. 20-131, art. 4)."
+  },
+  "o03": {
+   "kind": "question",
+   "language": "ar",
+   "refused": false,
+   "texts": [
+    "JO-FR-2020-055-T05",
+    "JO-AR-2020-055-T05"
+   ],
+   "articles": [
+    "21"
+   ],
+   "answer": "Toute structure publique, privée ou en partenariat public-privé qui appuie start-up et porteurs de projets innovants : hébergement, formation, conseil, financement (D.E. 20-254, art. 21)."
+  },
+  "o04": {
+   "kind": "question",
+   "language": "ar",
+   "refused": false,
+   "texts": [
+    "JO-FR-2021-017-T02",
+    "JO-AR-2021-017-T01"
+   ],
+   "articles": [
+    "93"
+   ],
+   "answer": "30 % des dépenses réellement effectuées, dans la limite du plafond ; après résultats définitifs et validation des comptes (Ord. 21-01, art. 93)."
+  },
+  "o05": {
+   "kind": "question",
+   "language": "ar",
+   "refused": false,
+   "texts": [
+    "JO-FR-2021-017-T02",
+    "JO-AR-2021-017-T01"
+   ],
+   "articles": [
+    "199"
+   ],
+   "answer": "Pendant leurs fonctions et 1 an après : ambassadeur, consul, wali, secrétaire général de wilaya, chef de daïra, magistrat, membre de l'ANP, etc. (Ord. 21-01, art. 199)."
+  },
+  "o06": {
+   "kind": "question",
+   "language": "fr",
+   "refused": false,
+   "texts": [
+    "JO-FR-2021-042-T02",
+    "JO-AR-2021-042-T02"
+   ],
+   "articles": [
+    "15"
+   ],
+   "answer": "Trois (3) jours ouvrables à compter du dépôt ; accusé de réception si le dossier est complet (D.E. 21-228, art. 15)."
+  },
+  "o07": {
+   "kind": "question",
+   "language": "ar",
+   "refused": false,
+   "texts": [
+    "JO-FR-2021-049-T03",
+    "JO-AR-2021-049-T03"
+   ],
+   "articles": [
+    "14"
+   ],
+   "answer": "Recours auprès du ministère chargé de la culture, sur papier ou en ligne, dans 5 jours à compter de la notification du refus (D.E. 21-263, art. 14)."
+  },
+  "o08": {
+   "kind": "question",
+   "language": "ar",
+   "refused": false,
+   "texts": [
+    "JO-FR-2021-060-T01",
+    "JO-AR-2021-060-T01"
+   ],
+   "articles": [
+    "5"
+   ],
+   "answer": "Cinq fonctionnaires désignés par le président de la conférence nationale des universités et un greffier désigné par le Premier Président de la Cour suprême (D.P. 21-304, art. 5)."
+  },
+  "o09": {
+   "kind": "question",
+   "language": "ar",
+   "refused": false,
+   "texts": [
+    "JO-FR-2022-015-T02",
+    "JO-AR-2022-015-T02"
+   ],
+   "articles": [
+    "51"
+   ],
+   "answer": "Démission, santé, privation des droits civils, inscription au fichier des fraudeurs, révocation, tout autre empêchement légal (D.E. 22-83, art. 51)."
+  },
+  "o10": {
+   "kind": "question",
+   "language": "ar",
+   "refused": false,
+   "texts": [
+    "JO-FR-2022-087-T07",
+    "JO-AR-2022-087-T07"
+   ],
+   "articles": [
+    "3"
+   ],
+   "answer": "Intégrés en qualité de stagiaires, confirmés selon le décret exécutif 08-315 (D.E. 22-461, art. 3)."
+  },
+  "o11": {
+   "kind": "question",
+   "language": "ar",
+   "refused": false,
+   "texts": [
+    "JO-FR-2023-011-T01",
+    "JO-AR-2023-011-T01"
+   ],
+   "articles": [
+    "3"
+   ],
+   "answer": "Une seule fois tous les trois ans, à compter de la déclaration de mise à la consommation (D.E. 23-74, art. 3)."
+  },
+  "o12": {
+   "kind": "question",
+   "language": "fr",
+   "refused": false,
+   "texts": [
+    "JO-FR-2023-015-T03",
+    "JO-AR-2023-015-T03"
+   ],
+   "articles": [
+    "16"
+   ],
+   "answer": "Deux tiers des membres ; à défaut, nouvelle réunion valable dans les 8 jours quel que soit le nombre (D.E. 23-94, art. 16)."
+  },
+  "o13": {
+   "kind": "question",
+   "language": "ar",
+   "refused": false,
+   "texts": [
+    "JO-FR-2023-059-T03",
+    "JO-AR-2023-059-T02"
+   ],
+   "articles": [
+    "29"
+   ],
+   "answer": "Le décret présidentiel 19-317 créant l'agence nationale de développement numérique (D.P. 23-314, art. 29)."
+  },
+  "o14": {
+   "kind": "question",
+   "language": "ar",
+   "refused": false,
+   "texts": [
+    "JO-FR-2023-067-T05",
+    "JO-AR-2023-067-T05"
+   ],
+   "articles": [
+    "12"
+   ],
+   "answer": "30 jours ouvrables avant la réunion ; convocations envoyées 15 jours ouvrables avant (D.E. 23-362, art. 12)."
+  },
+  "o15": {
+   "kind": "question",
+   "language": "fr",
+   "refused": false,
+   "texts": [
+    "JO-FR-2023-070-T01",
+    "JO-AR-2023-070-T01"
+   ],
+   "articles": [
+    "18"
+   ],
+   "answer": "Au plus tard le 31 décembre 2023 (loi 23-15, art. 18, modifiant l'art. 148 de la loi 21-16)."
+  }
+ }
+}

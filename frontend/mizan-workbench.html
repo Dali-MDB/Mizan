@@ -1,0 +1,1446 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mizan · Algerian Legal Workbench</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9A%96%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Amiri:ital,wght@0,400;0,700;1,400&family=Noto+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FAF7F0; --bg-soft:#F1EBDC; --card:rgba(255,255,255,.72); --card-solid:#FFFFFF;
+  --ink:#24211B; --muted:#7B7567; --line:#E3DBC8; --chip:#F3EEE1; --chip-on:#24211B; --chip-on-ink:#FAF7F0;
+  --logo:#C99200; --accent:#E5A800; --accent-ink:#2A2000; --shadow:0 10px 40px rgba(60,45,10,.08);
+  --glow1:rgba(229,168,0,.16); --glow2:rgba(150,130,90,.14);
+  --serif:"Playfair Display","Amiri",Georgia,serif; --sans:"Inter","Noto Sans Arabic",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+:root[data-theme="dark"]{
+  --bg:#1D1B18; --bg-soft:#26231F; --card:rgba(255,255,255,.055); --card-solid:#2A2723;
+  --ink:#F4EFE3; --muted:#A39C8B; --line:rgba(255,255,255,.1); --chip:rgba(255,255,255,.07); --chip-on:#F4EFE3; --chip-on-ink:#1D1B18;
+  --logo:#F2B705; --accent:#F2B705; --accent-ink:#2A2000; --shadow:0 14px 50px rgba(0,0,0,.35);
+  --glow1:rgba(242,183,5,.12); --glow2:rgba(255,255,255,.05);
+}
+:root[dir="rtl"]{ --serif:"Amiri","Playfair Display",Georgia,serif; }
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0; font-family:var(--sans); color:var(--ink); background:var(--bg);
+  -webkit-font-smoothing:antialiased; overflow:hidden;
+}
+body::before{ /* soft blurred light, as in the reference kit */
+  content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
+  background:
+    radial-gradient(60% 45% at 50% 38%, var(--glow1), transparent 70%),
+    radial-gradient(40% 60% at 12% 85%, var(--glow2), transparent 70%),
+    radial-gradient(40% 50% at 92% 10%, var(--glow2), transparent 70%);
+}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
+:focus-visible{outline:2px solid var(--accent); outline-offset:2px; border-radius:8px}
+
+.app{display:flex;flex-direction:column;height:100dvh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+
+/* ---------- header ---------- */
+header{position:relative;z-index:45;direction:ltr;display:flex;align-items:center;justify-content:space-between;padding:14px 22px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand svg{width:46px;height:41px;color:var(--logo);display:block}
+.brand b{font-family:var(--serif);font-weight:500;font-size:22px;letter-spacing:.2px}
+.tools{direction:ltr;display:flex;align-items:center;gap:8px}
+.seg{position:relative;direction:ltr;display:flex;background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:3px;isolation:isolate}
+.seg button{position:relative;z-index:1;padding:5px 12px;border-radius:999px;font-size:13px;color:var(--muted);transition:color .3s ease}
+.seg button[aria-pressed="true"]{color:var(--chip-on-ink)}
+.seg .thumb{position:absolute;z-index:0;top:3px;bottom:3px;left:0;width:0;border-radius:999px;background:var(--chip-on);pointer-events:none;will-change:transform,width}
+.seg.ready .thumb{transition:transform .42s cubic-bezier(.65,0,.25,1),width .42s cubic-bezier(.65,0,.25,1)}
+/* smooth language switch: content eases out, swaps while hidden, eases back in */
+#main,.gate>*{transition:opacity .34s cubic-bezier(.2,.7,.2,1),transform .34s cubic-bezier(.2,.7,.2,1)}
+.lang-out #main,.lang-out .gate>*{opacity:0;transform:translateY(8px);transition-duration:.18s;transition-timing-function:ease-in}
+.icon-btn{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);background:var(--chip);color:var(--muted)}
+.icon-btn:hover{color:var(--ink)}
+.icon-btn svg{width:18px;height:18px}
+
+/* ---------- main ---------- */
+main{flex:1;display:flex;flex-direction:column;min-height:0;align-items:center}
+.hello{margin:0;padding:0 20px;text-align:center}
+.hello h1{margin:0;font-family:var(--serif);font-weight:400;font-size:clamp(30px,5.2vw,50px);line-height:1.15;letter-spacing:-.01em}
+.hello h1 em{font-style:italic}
+.chatting .hello{display:none}
+
+.thread{display:none;flex:1;width:100%;overflow-y:auto;padding:12px max(24px,calc((100% - 880px) / 2)) 8px;flex-direction:column;gap:20px;scrollbar-gutter:stable}
+.chatting .thread{display:flex}
+.msg{max-width:90%;line-height:1.65;font-size:16.5px}
+.msg.user{align-self:flex-end;background:var(--chip);border:1px solid var(--line);padding:10px 15px;border-radius:18px 18px 4px 18px;white-space:pre-wrap}
+[dir="rtl"] .msg.user{border-radius:18px 18px 18px 4px}
+.msg.bot{align-self:flex-start}
+.msg.bot p{margin:0 0 10px}
+.msg.bot .md h4{margin:16px 0 6px;font-size:17.5px;font-weight:600;line-height:1.4}
+.msg.bot .md h4:first-child{margin-top:0}
+.msg.bot .md ul,.msg.bot .md ol{margin:0 0 10px;padding-inline-start:22px}
+.msg.bot .md li{margin:4px 0}
+.msg.bot .md strong{font-weight:600}
+.msg.bot .md code{font-size:.92em;background:var(--chip);padding:1px 5px;border-radius:5px}
+.ref{display:inline-flex;align-items:center;gap:4px;vertical-align:1px;padding:0 7px;margin:0 2px;border-radius:7px;border:1px solid var(--line);background:var(--card);font-size:12px;line-height:20px;color:var(--muted);white-space:nowrap;transition:border-color .15s,color .15s}
+.ref:hover,.ref:focus-visible{border-color:var(--accent);color:var(--ink)}
+.ref svg.pdfi{width:10px;height:12px;flex:none}
+.acts{display:flex;gap:8px;margin-top:14px}
+.act{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:11px;border:1px solid color-mix(in srgb,var(--accent) 55%,var(--line));background:color-mix(in srgb,var(--accent) 12%,transparent);font-size:14.5px;font-weight:600;color:var(--ink);cursor:pointer;transition:background .15s,border-color .15s,transform .1s}
+.act:hover,.act:focus-visible{background:color-mix(in srgb,var(--accent) 22%,transparent);border-color:var(--accent)}
+.act:active{transform:translateY(1px)}
+.act svg{width:17px;height:17px;color:var(--accent)}
+.act.loading{opacity:.6;pointer-events:none}
+del.chg{background:rgba(214,64,52,.14);color:#B3261E;text-decoration:line-through;text-decoration-thickness:1.5px;border-radius:4px;padding:0 3px}
+ins.chg{background:rgba(46,160,90,.18);color:#1D6B3A;text-decoration:none;border-radius:4px;padding:0 3px;font-weight:600}
+[data-theme=dark] del.chg{color:#FF8A80;background:rgba(255,138,128,.14)} [data-theme=dark] ins.chg{color:#7EE2A0;background:rgba(126,226,160,.14)}
+.chglegend{display:flex;gap:14px;font-size:13px;margin:0 0 10px;color:var(--muted)}
+.act.doc{background:var(--accent);border-color:var(--accent);color:var(--accent-ink,#2A2000)}
+.act.doc svg{color:currentColor}
+.act.doc:hover,.act.doc:focus-visible{background:color-mix(in srgb,var(--accent) 85%,#000);border-color:var(--accent)}
+.cites-h{font-size:12px;color:var(--muted);margin:6px 0 6px;text-transform:uppercase;letter-spacing:.04em}
+.msg .files{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.cites{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.cite{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:13px}
+.cite:hover{border-color:var(--accent)}
+.cite svg{width:15px;height:15px;color:var(--logo)}
+.typing{display:inline-flex;gap:4px;padding:6px 0}
+.wait{display:flex;align-items:center;gap:10px}
+.wstep{font-size:14px;color:var(--muted);font-style:italic;animation:wfade .4s ease}
+@keyframes wfade{from{opacity:0}to{opacity:1}}
+.typing i{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:b 1s infinite ease-in-out}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,80%,100%{opacity:.25}40%{opacity:1}}
+
+/* ---------- composer ---------- */
+.dock{width:100%;max-width:928px;padding:22px 24px 0}
+.chatting .dock{padding-top:8px}
+.composer{
+  background:var(--card); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px);
+  border:1px solid var(--line); border-radius:22px; padding:14px 14px 10px; box-shadow:var(--shadow);
+  transition:border-color .15s, box-shadow .15s;
+}
+.composer:focus-within{border-color:color-mix(in srgb,var(--accent) 70%,var(--line))}
+.composer.drag{border-color:var(--accent);border-style:dashed}
+textarea{
+  width:100%;border:0;outline:0;resize:none;background:transparent;color:var(--ink);
+  font:inherit;font-size:16px;line-height:1.5;max-height:200px;padding:2px 4px 8px;
+}
+textarea::placeholder{color:var(--muted)}
+textarea:focus-visible{outline:0}
+.bar{display:flex;align-items:center;gap:8px}
+.plus{width:34px;height:34px;border-radius:10px;background:var(--chip-on);color:var(--chip-on-ink);display:grid;place-items:center;flex:none}
+.plus svg{width:18px;height:18px}
+.mic,.send{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:none}
+.mic{color:var(--muted)}
+.tone{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);margin-inline-end:6px}
+.tone select{font:inherit;font-size:12.5px;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:9px;padding:5px 8px;cursor:pointer}
+.tone select:hover,.tone select:focus-visible{border-color:var(--accent);outline:none}
+@media (max-width:520px){.tone span{display:none}}
+.mic:hover{color:var(--ink);background:var(--chip)}
+.mic[aria-pressed="true"]{background:#C0392B;color:#fff;animation:pulse 1.3s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(192,57,43,.45)}100%{box-shadow:0 0 0 12px rgba(192,57,43,0)}}
+.mic svg,.send svg{width:19px;height:19px}
+.send{background:var(--accent);color:var(--accent-ink)}
+.send:disabled{background:var(--chip);color:var(--muted);cursor:not-allowed}
+[dir="rtl"] .send svg{transform:scaleX(-1)}
+.foot{margin:12px 0 0;text-align:center;font-size:12.5px;color:var(--muted);min-height:20px}
+.spacer{flex:1.1}
+.chatting .spacer{display:none}
+
+/* ---------- source drawer ---------- */
+.scrim{z-index:70;position:fixed;inset:0;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .2s}
+.drawer{z-index:80;position:fixed;top:0;bottom:0;inset-inline-end:0;width:min(420px,100%);background:var(--card-solid);border-inline-start:1px solid var(--line);
+  transform:translateX(100%);visibility:hidden;transition:transform .25s ease,visibility 0s .25s;padding:22px;display:flex;flex-direction:column;gap:14px;box-shadow:var(--shadow)}
+[dir="rtl"] .drawer{transform:translateX(-100%)}
+body.src .scrim{opacity:1;pointer-events:auto}
+body.src .drawer{transform:none;visibility:visible;transition-delay:0s}
+.drawer h2{margin:0;font-family:var(--serif);font-weight:500;font-size:24px}
+.drawer dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:8px 14px;font-size:14px}
+.drawer dt{color:var(--muted)}
+.drawer dd{margin:0;word-break:break-word}
+.drawer .page{flex:1;border:1px dashed var(--line);border-radius:12px;display:grid;place-items:center;text-align:center;color:var(--muted);font-size:13.5px;padding:18px}
+.open{display:inline-flex;align-self:flex-start;gap:8px;align-items:center;padding:9px 14px;border-radius:10px;background:var(--accent);color:var(--accent-ink);font-weight:500;font-size:14px;text-decoration:none}
+.close{position:absolute;top:14px;inset-inline-end:14px}
+
+@media (max-width:560px){
+  header{padding:10px 14px}
+  .brand b{display:none}
+  .modes button span{display:none}
+  .modes button{padding:7px 9px}
+  .modes button[aria-checked="true"] span{display:inline}
+}
+
+/* ---------- file cards + chips ---------- */
+.attached{display:flex;flex-wrap:wrap;gap:8px;padding:0 2px 10px}
+.attached:empty{display:none}
+.file{position:relative;display:inline-flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;background:var(--chip);border:1px solid var(--line);font-size:13px;max-width:100%;overflow:hidden}
+.attached .file{width:min(260px,100%);padding-inline-end:34px;animation:fin .25s ease}
+@keyframes fin{from{opacity:0;transform:translateY(4px) scale(.97)}}
+.ficon{width:30px;height:36px;flex:none;color:var(--c)}
+.ficon svg{width:100%;height:100%;display:block}
+.fmeta{min-width:0;display:flex;flex-direction:column;gap:2px;flex:1}
+.fname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500;font-size:13px;direction:ltr;text-align:start}
+.fsub{font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:5px}
+.fsub .ok{color:#2E8B57;display:none;width:13px;height:13px}
+.file.done .fsub .ok{display:block}
+.fbar{position:absolute;inset-inline:0;bottom:0;height:3px;background:transparent}
+.fbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--logo));border-radius:0 3px 3px 0}
+[dir="rtl"] .fbar i{border-radius:3px 0 0 3px}
+.file.done .fbar{opacity:0;transition:opacity .5s .4s}
+.fx{position:absolute;top:50%;inset-inline-end:7px;translate:0 -50%;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:var(--muted);font-size:16px;line-height:1}
+.fx:hover{background:var(--line);color:var(--ink)}
+.msg .file{padding:6px 10px;border-radius:12px;background:var(--card-solid)}
+.msg .ficon{width:22px;height:27px}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:16px}
+.chatting .chips{display:none}
+.trends{margin-top:26px;width:100%}
+.chatting .trends{display:none}
+.trends[hidden]{display:none}
+.trends-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 2px 10px}
+.trends-h h2{margin:0;font-size:14.5px;font-weight:600}
+.trends-h span{font-size:12.5px;color:var(--muted)}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.tcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px 14px 10px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:flex;flex-direction:column;gap:7px;animation:fin .45s ease backwards;min-width:0}
+.tcard .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.tcard b{font-size:13.5px;font-weight:600}
+.tcard .n{font-size:12px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.tcard .n .up{color:var(--accent);font-weight:600}
+.tcard .bar{height:5px;border-radius:3px;background:var(--chip);overflow:hidden}
+.tcard .bar i{display:block;height:100%;background:var(--accent);border-radius:3px}
+.tcard .sum{font-size:12.5px;color:var(--muted);line-height:1.45;margin:0}
+.tcard .ai{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;color:var(--accent);letter-spacing:.02em}
+.tcard .q{text-align:start;font-size:12.5px;line-height:1.4;padding:6px 9px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--ink);transition:border-color .15s,background .15s}
+.tcard .q:hover,.tcard .q:focus-visible{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.chip{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:13.5px;color:var(--ink);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);animation:fin .4s ease backwards;transition:border-color .15s,background .15s,transform .15s}
+.chip:hover{border-color:var(--accent);background:var(--chip);transform:translateY(-1px)}
+
+/* ---------- gate: login + onboarding ---------- */
+.gate{position:fixed;inset:0;z-index:40;display:none;overflow-y:auto;background:var(--bg);padding:84px 16px 32px}
+body.gated .gate{display:block}
+.gate::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(60% 50% at 50% 0%,var(--glow1),transparent 70%),radial-gradient(50% 40% at 90% 100%,var(--glow2),transparent 70%)}
+.gcard{position:relative;width:min(1120px,100%);margin:clamp(0px,4vh,40px) auto auto;padding:8px 0;text-align:center;animation:fin .35s ease}
+.gcard[hidden]{display:none}
+.gtitle{font-family:var(--serif);font-weight:500;font-size:30px;margin:0 0 6px;text-align:center;line-height:1.2}
+.gsub{color:var(--muted);text-align:center;margin:0 0 22px;font-size:14.5px;line-height:1.5}
+.field{margin-bottom:14px;position:relative}
+.field label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+.field input{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px;outline:0;transition:border-color .15s,box-shadow .15s}
+.field input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--glow1)}
+.field .eye{position:absolute;inset-inline-end:6px;bottom:5px;width:34px;height:34px;display:grid;place-items:center;color:var(--muted);border-radius:8px}
+.field .eye:hover{color:var(--ink)}
+.field .eye svg{width:18px;height:18px}
+.field.pw input{padding-inline-end:48px}
+.msg .asked{font-size:12.5px;color:var(--muted);font-style:italic;margin:0 0 8px}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-weight:500;font-size:14.5px;transition:border-color .15s,background .15s}
+.gbtn:hover{border-color:var(--accent);background:var(--chip)}
+.gbtn svg{width:18px;height:18px}
+.gbtn[hidden],.or[hidden]{display:none}
+.or{display:flex;align-items:center;gap:12px;margin:22px 0;color:var(--muted);font-size:13.5px}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.onb-name{max-width:420px;margin:44px auto 40px}
+.gerr{min-height:20px;color:#C0392B;font-size:13px;margin:0 0 8px}
+.primary{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:13px;border-radius:12px;background:var(--accent);color:var(--accent-ink);font-weight:600;font-size:15px;transition:filter .15s,transform .1s}
+.primary:hover:not(:disabled){filter:brightness(1.05)}
+.primary:disabled{opacity:.45;cursor:not-allowed}
+.primary.loading::after{content:"";width:15px;height:15px;border-radius:50%;border:2px solid currentColor;border-top-color:transparent;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.switch{text-align:center;font-size:14px;color:var(--muted);margin-top:18px}
+.switch button{color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.prog{display:flex;gap:6px;width:min(320px,100%);margin:0 auto 22px}
+.prog i{flex:1;height:4px;border-radius:4px;background:var(--line);transition:background .3s}
+.prog i.on{background:var(--accent)}
+.ostep{font-size:14px;color:var(--muted);margin-bottom:14px}
+.otitle{font-family:var(--serif);font-weight:500;font-size:clamp(32px,4.8vw,56px);margin:0 auto 14px;line-height:1.15;max-width:18em;letter-spacing:-.01em}
+.osub{color:var(--muted);margin:0 auto;font-size:clamp(15px,1.6vw,18px);max-width:40em;line-height:1.5}
+.cards{--gap:18px;--cols:4;display:flex;flex-wrap:wrap;justify-content:center;gap:var(--gap);margin:44px 0 40px}
+.cards.c5{--cols:5}
+.opt{flex:0 0 calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols));position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:16px;text-align:center;padding:34px 18px 28px;min-height:158px;border:1.5px solid var(--line);border-radius:22px;background:var(--card-solid);transition:border-color .15s,background .15s,box-shadow .15s}
+.cards.big .opt{min-height:240px;padding-top:42px}
+.opt:hover{border-color:var(--accent);box-shadow:var(--shadow)}
+.opt[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--card-solid));box-shadow:0 0 0 1px var(--accent) inset}
+.opt .oi{width:60px;height:60px;border-radius:50%;background:var(--chip);display:grid;place-items:center;color:var(--logo);flex:none;transition:background .15s,color .15s}
+.opt[aria-pressed="true"] .oi{background:var(--accent);color:var(--accent-ink)}
+.opt .oi svg{width:28px;height:28px}
+.opt .ot{min-width:0}
+.opt b{display:block;font-weight:600;font-size:17px;line-height:1.3}
+.opt small{display:block;color:var(--muted);font-size:14px;line-height:1.5;margin-top:6px}
+.tick{position:absolute;top:14px;inset-inline-end:14px;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center}
+.tick svg{width:12px;height:12px;opacity:0;color:var(--accent-ink)}
+.opt[aria-pressed="true"] .tick{background:var(--accent);border-color:var(--accent)}
+.opt[aria-pressed="true"] .tick svg{opacity:1}
+.onav{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px}
+.onav .grp{display:flex;align-items:center;gap:10px}
+.ghost{padding:12px 18px;border-radius:999px;color:var(--muted);font-size:15px}
+.ghost:hover{color:var(--ink)}
+.onav .primary{width:auto;min-width:180px;padding:14px 36px}
+@media (max-width:1100px){.cards,.cards.c5{--cols:3}.cards.big{--cols:2}}
+@media (max-width:700px){
+  .cards,.cards.c5{--cols:2;--gap:12px;margin:34px 0 34px}
+  .cards.big{--cols:1}
+  .cards.big .opt{flex-direction:row;text-align:start;min-height:0;padding:18px 48px 18px 18px;gap:16px;justify-content:flex-start;align-items:center}
+  [dir="rtl"] .cards.big .opt{padding:18px 18px 18px 48px}
+  .opt{padding:24px 12px 20px}
+}
+.avatar{display:grid;visibility:hidden;font-weight:600;font-size:14px;background:var(--accent);color:var(--accent-ink);border-color:transparent}
+body.authed .avatar{visibility:visible}
+body.gated .help{visibility:hidden}
+.menu{position:absolute;top:calc(100% + 8px);right:0;min-width:210px;background:var(--card-solid);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:6px;display:none;animation:fin .2s ease;z-index:60}
+[dir="rtl"] .menu{direction:rtl}
+.menu.on{display:block}
+.menu .who{padding:10px 12px 8px;font-size:13px;color:var(--muted);border-bottom:1px solid var(--line);margin-bottom:4px}
+.menu .who small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.menu .who b{display:block;color:var(--ink);font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.menu button,.menu a{display:block;text-decoration:none;color:inherit;width:100%;text-align:start;padding:9px 12px;border-radius:9px;font-size:14px}
+.menu button:hover,.menu a:hover{background:var(--chip)}
+.menu a[hidden],.menu button[hidden]{display:none}
+.admin-btn{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:11px;border:1px solid color-mix(in srgb,var(--accent) 55%,var(--line));background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--ink);font-size:13.5px;font-weight:600;text-decoration:none;white-space:nowrap;transition:background .15s,border-color .15s}
+.admin-btn:hover,.admin-btn:focus-visible{background:color-mix(in srgb,var(--accent) 22%,transparent);border-color:var(--accent)}
+.admin-btn svg{width:16px;height:16px;color:var(--accent)}
+.admin-btn[hidden]{display:none}
+@media (max-width:620px){.admin-btn span{display:none}.admin-btn{padding:7px 9px}}
+.quote{margin:0 0 auto;padding:14px 16px;border-inline-start:3px solid var(--accent);background:var(--chip);border-radius:12px}
+.quote small{display:block;color:var(--muted);font-size:12px;letter-spacing:.04em;margin-bottom:6px}
+.quote p{margin:0;font-size:14.5px;line-height:1.6}
+.dact{display:flex;flex-wrap:wrap;gap:10px}
+.copy{padding:9px 14px;border-radius:10px;border:1px solid var(--line);font-size:14px}
+.copy:hover{border-color:var(--accent)}
+.tools{position:relative}
+
+/* ---------- login: split screen (form | logo), always light ---------- */
+body.auth-view header{display:none}
+body.auth-view .gate{
+  padding:0; color:var(--ink);
+  --bg:#FAF7F0; --bg-soft:#F1EBDC; --card:rgba(255,255,255,.72); --card-solid:#FFFFFF; --ink:#0F1C34; --muted:#6C7488; --line:#E3DBC8;
+  --chip:#F3EEE1; --chip-on:#0F1C34; --chip-on-ink:#FAF7F0; --logo:#C99200; --accent:#E5A800; --accent-ink:#2A2000; --glow1:rgba(229,168,0,.16); --glow2:rgba(150,130,90,.14);
+}
+body.auth-view .gate::before{display:none}
+body.onb-view .gate{display:flex;flex-direction:column;padding:84px 28px 40px}
+.auth{display:grid;grid-template-columns:1fr 1fr;min-height:100dvh}
+.auth[hidden]{display:none}
+.auth-form{display:flex;flex-direction:column;background:var(--bg);padding:40px clamp(24px,5vw,80px)}
+.auth-box{width:100%;max-width:480px;margin:auto;animation:fin .35s ease}
+.auth-mark{display:none;width:58px;height:52px;color:var(--logo);margin:0 auto 22px}
+.auth-box .gtitle{text-align:center;font-size:clamp(36px,3.8vw,48px);margin:0 0 12px}
+.auth-box .gsub{text-align:center;margin:0 0 36px;font-size:17px;line-height:1.5}
+.auth-box .field{margin-bottom:20px}
+.auth-box .field label{font-size:14.5px;margin-bottom:8px}
+.auth-box .field input{padding:16px 18px;font-size:17px;border-radius:14px}
+.auth-box .primary{padding:16px;font-size:16.5px;border-radius:14px}
+.auth-box .gbtn{padding:15px;font-size:16px;border-radius:14px}
+.auth-box .switch{text-align:center;margin-top:28px;font-size:15px}
+.auth-brand{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:56px 40px;background:#0F2147 url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3MTIgODA2IiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSI+CjxkZWZzPgo8cmFkaWFsR3JhZGllbnQgaWQ9ImJnIiBjeD0iNTAlIiBjeT0iNDIlIiByPSI3NSUiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzE1MkE1MiIvPjxzdG9wIG9mZnNldD0iLjYiIHN0b3AtY29sb3I9IiMwRjIxNDciLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwQTE2MzEiLz48L3JhZGlhbEdyYWRpZW50Pgo8cmFkaWFsR3JhZGllbnQgaWQ9ImcxIiBjeD0iNTAlIiBjeT0iNTAlIiByPSI1MCUiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0U1QTgwMCIgc3RvcC1vcGFjaXR5PSIuMjAiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNFNUE4MDAiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+CjxyYWRpYWxHcmFkaWVudCBpZD0iZzIiIGN4PSI1MCUiIGN5PSI1MCUiIHI9IjUwJSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjRTVBODAwIiBzdG9wLW9wYWNpdHk9Ii4xNiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0U1QTgwMCIgc3RvcC1vcGFjaXR5PSIwIi8+PC9yYWRpYWxHcmFkaWVudD4KPC9kZWZzPgo8cmVjdCB3aWR0aD0iNzEyIiBoZWlnaHQ9IjgwNiIgZmlsbD0idXJsKCNiZykiLz4KPGNpcmNsZSBjeD0iNjAiIGN5PSI2MCIgcj0iMjEwIiBmaWxsPSJ1cmwoI2cxKSIvPgo8Y2lyY2xlIGN4PSIzNjAiIGN5PSI0MDAiIHI9IjI2MCIgZmlsbD0idXJsKCNnMikiLz4KPGNpcmNsZSBjeD0iNjkwIiBjeT0iNzkwIiByPSIyMzAiIGZpbGw9InVybCgjZzEpIi8+CjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0E5QkVFMyIgc3Ryb2tlLW9wYWNpdHk9Ii4yOCIgc3Ryb2tlLXdpZHRoPSIwLjciPjxwYXRoIGQ9Ik0zNDAuMCwwLjAgQzM3MC4wLDEwMC4wIDUyMC4wLDE0MC4wIDYwMC4wLDIwMC4wIEM2NzAuMCwyNTAuMCA2OTAuMCwzNDAuMCA3MTIuMCw0NDAuMCIvPjxwYXRoIGQ9Ik0zNDkuMywwLjAgQzM3OC40LDk4LjYgNTI0LjgsMTM5LjMgNjAzLjksMTk4LjMgQzY3MS40LDI0Ni42IDY5MC44LDMzMy40IDcxMi4wLDQzMC4wIi8+PHBhdGggZD0iTTM1OC42LDAuMCBDMzg2LjksOTcuMiA1MjkuNywxMzguNiA2MDcuNywxOTYuNiBDNjcyLjksMjQzLjEgNjkxLjUsMzI2LjkgNzEyLjAsNDIwLjAiLz48cGF0aCBkPSJNMzY3LjksMC4wIEMzOTUuMyw5NS45IDUzNC41LDEzNy45IDYxMS42LDE5NC44IEM2NzQuMywyMzkuNyA2OTIuMywzMjAuMyA3MTIuMCw0MTAuMCIvPjxwYXRoIGQ9Ik0zNzcuMiwwLjAgQzQwMy44LDk0LjUgNTM5LjMsMTM3LjIgNjE1LjQsMTkzLjEgQzY3NS44LDIzNi4yIDY5My4wLDMxMy44IDcxMi4wLDQwMC4wIi8+PHBhdGggZD0iTTM4Ni42LDAuMCBDNDEyLjIsOTMuMSA1NDQuMSwxMzYuNiA2MTkuMywxOTEuNCBDNjc3LjIsMjMyLjggNjkzLjgsMzA3LjIgNzEyLjAsMzkwLjAiLz48cGF0aCBkPSJNMzk1LjksMC4wIEM0MjAuNyw5MS43IDU0OS4wLDEzNS45IDYyMy4yLDE4OS43IEM2NzguNywyMjkuMyA2OTQuNiwzMDAuNyA3MTIuMCwzODAuMCIvPjxwYXRoIGQ9Ik00MDUuMiwwLjAgQzQyOS4xLDkwLjMgNTUzLjgsMTM1LjIgNjI3LjAsMTg3LjkgQzY4MC4xLDIyNS45IDY5NS4zLDI5NC4xIDcxMi4wLDM3MC4wIi8+PHBhdGggZD0iTTQxNC41LDAuMCBDNDM3LjYsODkuMCA1NTguNiwxMzQuNSA2MzAuOSwxODYuMiBDNjgxLjYsMjIyLjQgNjk2LjEsMjg3LjYgNzEyLjAsMzYwLjAiLz48cGF0aCBkPSJNNDIzLjgsMC4wIEM0NDYuMCw4Ny42IDU2My40LDEzMy44IDYzNC44LDE4NC41IEM2ODMuMCwyMTkuMCA2OTYuOCwyODEuMCA3MTIuMCwzNTAuMCIvPjxwYXRoIGQ9Ik00MzMuMSwwLjAgQzQ1NC41LDg2LjIgNTY4LjMsMTMzLjEgNjM4LjYsMTgyLjggQzY4NC41LDIxNS41IDY5Ny42LDI3NC41IDcxMi4wLDM0MC4wIi8+PHBhdGggZD0iTTQ0Mi40LDAuMCBDNDYyLjksODQuOCA1NzMuMSwxMzIuNCA2NDIuNSwxODEuMCBDNjg1LjksMjEyLjEgNjk4LjMsMjY3LjkgNzEyLjAsMzMwLjAiLz48cGF0aCBkPSJNNDUxLjcsMC4wIEM0NzEuNCw4My40IDU3Ny45LDEzMS43IDY0Ni4zLDE3OS4zIEM2ODcuNCwyMDguNiA2OTkuMSwyNjEuNCA3MTIuMCwzMjAuMCIvPjxwYXRoIGQ9Ik00NjEuMCwwLjAgQzQ3OS44LDgyLjEgNTgyLjgsMTMxLjAgNjUwLjIsMTc3LjYgQzY4OC44LDIwNS4yIDY5OS45LDI1NC44IDcxMi4wLDMxMC4wIi8+PHBhdGggZD0iTTQ3MC4zLDAuMCBDNDg4LjMsODAuNyA1ODcuNiwxMzAuMyA2NTQuMSwxNzUuOSBDNjkwLjMsMjAxLjcgNzAwLjYsMjQ4LjMgNzEyLjAsMzAwLjAiLz48cGF0aCBkPSJNNDc5LjcsMC4wIEM0OTYuNyw3OS4zIDU5Mi40LDEyOS43IDY1Ny45LDE3NC4xIEM2OTEuNywxOTguMyA3MDEuNCwyNDEuNyA3MTIuMCwyOTAuMCIvPjxwYXRoIGQ9Ik00ODkuMCwwLjAgQzUwNS4yLDc3LjkgNTk3LjIsMTI5LjAgNjYxLjgsMTcyLjQgQzY5My4yLDE5NC44IDcwMi4xLDIzNS4yIDcxMi4wLDI4MC4wIi8+PHBhdGggZD0iTTQ5OC4zLDAuMCBDNTEzLjYsNzYuNiA2MDIuMSwxMjguMyA2NjUuNywxNzAuNyBDNjk0LjYsMTkxLjQgNzAyLjksMjI4LjYgNzEyLjAsMjcwLjAiLz48cGF0aCBkPSJNNTA3LjYsMC4wIEM1MjIuMSw3NS4yIDYwNi45LDEyNy42IDY2OS41LDE2OS4wIEM2OTYuMSwxODcuOSA3MDMuNywyMjIuMSA3MTIuMCwyNjAuMCIvPjxwYXRoIGQ9Ik01MTYuOSwwLjAgQzUzMC41LDczLjggNjExLjcsMTI2LjkgNjczLjQsMTY3LjIgQzY5Ny41LDE4NC41IDcwNC40LDIxNS41IDcxMi4wLDI1MC4wIi8+PHBhdGggZD0iTTUyNi4yLDAuMCBDNTM5LjAsNzIuNCA2MTYuNiwxMjYuMiA2NzcuMiwxNjUuNSBDNjk5LjAsMTgxLjAgNzA1LjIsMjA5LjAgNzEyLjAsMjQwLjAiLz48cGF0aCBkPSJNNTM1LjUsMC4wIEM1NDcuNCw3MS4wIDYyMS40LDEyNS41IDY4MS4xLDE2My44IEM3MDAuNCwxNzcuNiA3MDUuOSwyMDIuNCA3MTIuMCwyMzAuMCIvPjxwYXRoIGQ9Ik01NDQuOCwwLjAgQzU1NS45LDY5LjcgNjI2LjIsMTI0LjggNjg1LjAsMTYyLjEgQzcwMS45LDE3NC4xIDcwNi43LDE5NS45IDcxMi4wLDIyMC4wIi8+PHBhdGggZD0iTTU1NC4xLDAuMCBDNTY0LjMsNjguMyA2MzEuMCwxMjQuMSA2ODguOCwxNjAuMyBDNzAzLjMsMTcwLjcgNzA3LjQsMTg5LjMgNzEyLjAsMjEwLjAiLz48cGF0aCBkPSJNNTYzLjQsMC4wIEM1NzIuOCw2Ni45IDYzNS45LDEyMy40IDY5Mi43LDE1OC42IEM3MDQuOCwxNjcuMiA3MDguMiwxODIuOCA3MTIuMCwyMDAuMCIvPjxwYXRoIGQ9Ik01NzIuOCwwLjAgQzU4MS4yLDY1LjUgNjQwLjcsMTIyLjggNjk2LjYsMTU2LjkgQzcwNi4yLDE2My44IDcwOS4wLDE3Ni4yIDcxMi4wLDE5MC4wIi8+PHBhdGggZD0iTTU4Mi4xLDAuMCBDNTg5LjcsNjQuMSA2NDUuNSwxMjIuMSA3MDAuNCwxNTUuMiBDNzA3LjcsMTYwLjMgNzA5LjcsMTY5LjcgNzEyLjAsMTgwLjAiLz48cGF0aCBkPSJNNTkxLjQsMC4wIEM1OTguMSw2Mi44IDY1MC4zLDEyMS40IDcwNC4zLDE1My40IEM3MDkuMSwxNTYuOSA3MTAuNSwxNjMuMSA3MTIuMCwxNzAuMCIvPjxwYXRoIGQ9Ik02MDAuNywwLjAgQzYwNi42LDYxLjQgNjU1LjIsMTIwLjcgNzA4LjEsMTUxLjcgQzcxMC42LDE1My40IDcxMS4yLDE1Ni42IDcxMi4wLDE2MC4wIi8+PHBhdGggZD0iTTYxMC4wLDAuMCBDNjE1LjAsNjAuMCA2NjAuMCwxMjAuMCA3MTIuMCwxNTAuMCBDNzEyLjAsMTUwLjAgNzEyLjAsMTUwLjAgNzEyLjAsMTUwLjAiLz48L2c+CjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0E5QkVFMyIgc3Ryb2tlLW9wYWNpdHk9Ii4yOCIgc3Ryb2tlLXdpZHRoPSIwLjciPjxwYXRoIGQ9Ik0wLjAsNDIwLjAgQzYwLjAsNDQwLjAgMTAwLjAsNTIwLjAgMTEwLjAsNjIwLjAgQzEyMC4wLDcyMC4wIDIwMC4wLDc4MC4wIDM1MC4wLDgwNi4wIi8+PHBhdGggZD0iTTAuMCw0MzEuMiBDNTcuNiw0NTAuNCA5Ny42LDUyOC44IDEwOC40LDYyNi4wIEMxMTguOCw3MjIuOCAxOTYuNCw3ODAuOCAzNDEuMiw4MDYuMCIvPjxwYXRoIGQ9Ik0wLjAsNDQyLjQgQzU1LjIsNDYwLjggOTUuMiw1MzcuNiAxMDYuOCw2MzIuMCBDMTE3LjYsNzI1LjYgMTkyLjgsNzgxLjYgMzMyLjQsODA2LjAiLz48cGF0aCBkPSJNMC4wLDQ1My42IEM1Mi44LDQ3MS4yIDkyLjgsNTQ2LjQgMTA1LjIsNjM4LjAgQzExNi40LDcyOC40IDE4OS4yLDc4Mi40IDMyMy42LDgwNi4wIi8+PHBhdGggZD0iTTAuMCw0NjQuOCBDNTAuNCw0ODEuNiA5MC40LDU1NS4yIDEwMy42LDY0NC4wIEMxMTUuMiw3MzEuMiAxODUuNiw3ODMuMiAzMTQuOCw4MDYuMCIvPjxwYXRoIGQ9Ik0wLjAsNDc2LjAgQzQ4LjAsNDkyLjAgODguMCw1NjQuMCAxMDIuMCw2NTAuMCBDMTE0LjAsNzM0LjAgMTgyLjAsNzg0LjAgMzA2LjAsODA2LjAiLz48cGF0aCBkPSJNMC4wLDQ4Ny4yIEM0NS42LDUwMi40IDg1LjYsNTcyLjggMTAwLjQsNjU2LjAgQzExMi44LDczNi44IDE3OC40LDc4NC44IDI5Ny4yLDgwNi4wIi8+PHBhdGggZD0iTTAuMCw0OTguNCBDNDMuMiw1MTIuOCA4My4yLDU4MS42IDk4LjgsNjYyLjAgQzExMS42LDczOS42IDE3NC44LDc4NS42IDI4OC40LDgwNi4wIi8+PHBhdGggZD0iTTAuMCw1MDkuNiBDNDAuOCw1MjMuMiA4MC44LDU5MC40IDk3LjIsNjY4LjAgQzExMC40LDc0Mi40IDE3MS4yLDc4Ni40IDI3OS42LDgwNi4wIi8+PHBhdGggZD0iTTAuMCw1MjAuOCBDMzguNCw1MzMuNiA3OC40LDU5OS4yIDk1LjYsNjc0LjAgQzEwOS4yLDc0NS4yIDE2Ny42LDc4Ny4yIDI3MC44LDgwNi4wIi8+PHBhdGggZD0iTTAuMCw1MzIuMCBDMzYuMCw1NDQuMCA3Ni4wLDYwOC4wIDk0LjAsNjgwLjAgQzEwOC4wLDc0OC4wIDE2NC4wLDc4OC4wIDI2Mi4wLDgwNi4wIi8+PHBhdGggZD0iTTAuMCw1NDMuMiBDMzMuNiw1NTQuNCA3My42LDYxNi44IDkyLjQsNjg2LjAgQzEwNi44LDc1MC44IDE2MC40LDc4OC44IDI1My4yLDgwNi4wIi8+PHBhdGggZD0iTTAuMCw1NTQuNCBDMzEuMiw1NjQuOCA3MS4yLDYyNS42IDkwLjgsNjkyLjAgQzEwNS42LDc1My42IDE1Ni44LDc4OS42IDI0NC40LDgwNi4wIi8+PHBhdGggZD0iTTAuMCw1NjUuNiBDMjguOCw1NzUuMiA2OC44LDYzNC40IDg5LjIsNjk4LjAgQzEwNC40LDc1Ni40IDE1My4yLDc5MC40IDIzNS42LDgwNi4wIi8+PHBhdGggZD0iTTAuMCw1NzYuOCBDMjYuNCw1ODUuNiA2Ni40LDY0My4yIDg3LjYsNzA0LjAgQzEwMy4yLDc1OS4yIDE0OS42LDc5MS4yIDIyNi44LDgwNi4wIi8+PHBhdGggZD0iTTAuMCw1ODguMCBDMjQuMCw1OTYuMCA2NC4wLDY1Mi4wIDg2LjAsNzEwLjAgQzEwMi4wLDc2Mi4wIDE0Ni4wLDc5Mi4wIDIxOC4wLDgwNi4wIi8+PHBhdGggZD0iTTAuMCw1OTkuMiBDMjEuNiw2MDYuNCA2MS42LDY2MC44IDg0LjQsNzE2LjAgQzEwMC44LDc2NC44IDE0Mi40LDc5Mi44IDIwOS4yLDgwNi4wIi8+PHBhdGggZD0iTTAuMCw2MTAuNCBDMTkuMiw2MTYuOCA1OS4yLDY2OS42IDgyLjgsNzIyLjAgQzk5LjYsNzY3LjYgMTM4LjgsNzkzLjYgMjAwLjQsODA2LjAiLz48cGF0aCBkPSJNMC4wLDYyMS42IEMxNi44LDYyNy4yIDU2LjgsNjc4LjQgODEuMiw3MjguMCBDOTguNCw3NzAuNCAxMzUuMiw3OTQuNCAxOTEuNiw4MDYuMCIvPjxwYXRoIGQ9Ik0wLjAsNjMyLjggQzE0LjQsNjM3LjYgNTQuNCw2ODcuMiA3OS42LDczNC4wIEM5Ny4yLDc3My4yIDEzMS42LDc5NS4yIDE4Mi44LDgwNi4wIi8+PHBhdGggZD0iTTAuMCw2NDQuMCBDMTIuMCw2NDguMCA1Mi4wLDY5Ni4wIDc4LjAsNzQwLjAgQzk2LjAsNzc2LjAgMTI4LjAsNzk2LjAgMTc0LjAsODA2LjAiLz48cGF0aCBkPSJNMC4wLDY1NS4yIEM5LjYsNjU4LjQgNDkuNiw3MDQuOCA3Ni40LDc0Ni4wIEM5NC44LDc3OC44IDEyNC40LDc5Ni44IDE2NS4yLDgwNi4wIi8+PHBhdGggZD0iTTAuMCw2NjYuNCBDNy4yLDY2OC44IDQ3LjIsNzEzLjYgNzQuOCw3NTIuMCBDOTMuNiw3ODEuNiAxMjAuOCw3OTcuNiAxNTYuNCw4MDYuMCIvPjxwYXRoIGQ9Ik0wLjAsNjc3LjYgQzQuOCw2NzkuMiA0NC44LDcyMi40IDczLjIsNzU4LjAgQzkyLjQsNzg0LjQgMTE3LjIsNzk4LjQgMTQ3LjYsODA2LjAiLz48cGF0aCBkPSJNMC4wLDY4OC44IEMyLjQsNjg5LjYgNDIuNCw3MzEuMiA3MS42LDc2NC4wIEM5MS4yLDc4Ny4yIDExMy42LDc5OS4yIDEzOC44LDgwNi4wIi8+PHBhdGggZD0iTTAuMCw3MDAuMCBDMC4wLDcwMC4wIDQwLjAsNzQwLjAgNzAuMCw3NzAuMCBDOTAuMCw3OTAuMCAxMTAuMCw4MDAuMCAxMzAuMCw4MDYuMCIvPjwvZz4KPC9zdmc+") center/cover no-repeat;color:#fff;text-align:center;overflow:hidden}
+.auth-brand>*{position:relative}
+.auth-brand svg{width:min(56%,360px);height:auto;color:#DE9F00;display:block}
+.auth-brand b{font-family:var(--serif);font-weight:500;font-size:clamp(34px,3.6vw,50px);letter-spacing:.2px;line-height:1.1}
+.auth-brand p{margin:0;max-width:32ch;color:#CBD5E6;font-size:15.5px;line-height:1.65}
+@media (max-width:860px){
+  .auth,[dir="rtl"] .auth{grid-template-columns:1fr;background:var(--bg)}
+  .auth-brand{display:none}
+  .auth-mark{display:block}
+  .auth-form{padding:32px 22px}
+}
+
+/* ---------- PDF source viewer ---------- */
+.drawer{width:min(800px,100%);padding:16px 16px 14px;gap:10px}
+.drawer h2{font-size:22px;padding-inline-end:46px}
+.dmeta{display:flex;flex-direction:column;gap:2px;font-size:13.5px;color:var(--muted)}
+.dmeta b{color:var(--ink);font-weight:600;font-size:14.5px}
+.dtabs{display:flex;flex-wrap:wrap;gap:6px}
+.dtabs:empty{display:none}
+.dtab{padding:6px 12px;border-radius:999px;border:1px solid var(--line);font-size:13px;background:var(--bg);transition:border-color .15s,background .15s}
+.dtab:hover{border-color:var(--accent)}
+.dtab[aria-pressed="true"]{background:#FFE27A;border-color:#E5A800;color:#2A2000;font-weight:500}
+.dtool{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.dtool .grp{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--muted)}
+.dtool .grp span{min-width:52px;text-align:center;font-variant-numeric:tabular-nums}
+.tbtn{width:34px;height:34px;display:grid;place-items:center;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-decoration:none}
+.tbtn:hover{border-color:var(--accent)}
+.tbtn.ok{border-color:#2E8B57;color:#2E8B57}
+.tbtn:disabled{opacity:.4;cursor:not-allowed}
+.tbtn svg{width:17px;height:17px}
+.dnote{font-size:13px;padding:9px 12px;border-radius:10px;background:var(--chip);border:1px solid var(--line);color:var(--ink);line-height:1.5}
+.dnote[hidden]{display:none}
+.pdfscroll{flex:1;min-height:0;overflow:auto;overflow-anchor:none;position:relative;background:var(--bg-soft);border:1px solid var(--line);border-radius:12px;padding:12px}
+.pdfpages{display:flex;flex-direction:column;align-items:center;gap:12px}
+.pg{position:relative;background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.18);flex:none;direction:ltr}
+.pg canvas{display:block}
+.pgn{position:absolute;top:50%;left:50%;translate:-50% -50%;font-size:13px;color:#9a9a9a}
+.pg.ready .pgn{display:none}
+.hl{position:absolute;border-radius:3px;background:rgba(255,214,0,.42);mix-blend-mode:multiply;pointer-events:none}
+.hl.on{background:rgba(255,176,0,.55);outline:2px solid #E5A800;animation:hlpulse 1.2s ease 2}
+@keyframes hlpulse{50%{background:rgba(255,120,0,.65)}}
+.pdfload{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--muted);font-size:14px;background:var(--bg-soft);z-index:2}
+.pdfload[hidden]{display:none}
+.spin{width:26px;height:26px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--accent);animation:spin .8s linear infinite}
+#pdfframe{width:100%;height:100%;border:0;border-radius:6px;background:#fff}
+#pdfframe[hidden]{display:none}
+.cite svg.pdfi{width:16px;height:19px;flex:none}
+
+.grow{flex:1}
+.switching,.switching *:not(.thumb){transition:none!important}
+/* ---------- voice waveform ---------- */
+.voice{display:none;align-items:center;gap:12px;padding:6px 6px 12px}
+.listening .voice{display:flex}
+.listening{border-color:color-mix(in srgb,var(--accent) 70%,var(--line))}
+.rec-dot{width:9px;height:9px;border-radius:50%;background:#C0392B;flex:none;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.25}}
+.vlabel{font-size:13px;color:var(--muted);white-space:nowrap}
+.wave{flex:1;height:36px;display:flex;align-items:center;justify-content:center;gap:3px;direction:ltr;min-width:0}
+.wave i{display:block;width:3px;height:100%;border-radius:3px;background:linear-gradient(var(--accent),var(--logo));transform:scaleY(.1);transition:transform .09s linear}
+.vtime{font-variant-numeric:tabular-nums;font-size:13px;color:var(--muted);min-width:34px;text-align:end}
+
+/* ---------- onboarding tour ---------- */
+.help{font-weight:600;font-size:15px}
+.tour{position:fixed;inset:0;z-index:50;display:none}
+.tour.on{display:block}
+.tour .spot{position:absolute;border-radius:16px;box-shadow:0 0 0 9999px rgba(20,16,6,.6),0 0 0 2px var(--accent),0 0 24px 2px var(--glow1)}
+.tour .tip{position:absolute;width:min(330px,calc(100vw - 24px));background:var(--card-solid);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:16px 18px 14px;box-shadow:var(--shadow);animation:tipin .3s ease}
+.tour.ready .spot{transition:left .3s ease,top .3s ease,width .3s ease,height .3s ease}
+.tour.ready .tip{transition:left .3s ease,top .3s ease}
+@keyframes tipin{from{opacity:0;transform:translateY(6px)}}
+.tip::before{content:"";position:absolute;left:var(--ax,30px);width:12px;height:12px;background:var(--card-solid);border:1px solid var(--line);transform:rotate(45deg)}
+.tip.below::before{top:-7px;border-right:0;border-bottom:0}
+.tip.above::before{bottom:-7px;border-left:0;border-top:0}
+.tcount{font-size:12px;color:var(--muted);margin-bottom:4px;letter-spacing:.04em}
+.tip h3{margin:0 0 6px;font-family:var(--serif);font-weight:500;font-size:21px}
+.tip p{margin:0 0 14px;font-size:14.5px;line-height:1.55;color:var(--muted)}
+.tfoot{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.dots{display:flex;gap:6px}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--accent);width:18px;border-radius:999px}
+.tbtns{display:flex;align-items:center;gap:6px}
+.skip{padding:7px 10px;font-size:13.5px;color:var(--muted);border-radius:999px}
+.skip:hover{color:var(--ink)}
+.next{padding:8px 16px;font-size:14px;font-weight:500;border-radius:999px;background:var(--accent);color:var(--accent-ink)}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.lang-out #main,.lang-out .gate>*{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="logo" viewBox="41 54 408 364"><path fill="currentColor" fill-rule="evenodd" d="M406.20 105.30 L405.63 105.03 L404.99 104.76 L404.26 104.48 L403.39 104.20 L402.29 103.91 L400.83 103.57 L399.03 103.19 L397.05 102.80 L395.13 102.44 L393.46 102.15 L392.11 101.94 L391.00 101.82 L389.99 101.75 L389.00 101.70 L388.80 101.50 L387.50 101.50 L387.30 101.30 L383.86 101.28 L380.16 101.26 L376.36 101.26 L372.88 101.28 L369.80 101.30 L369.70 101.50 L368.00 101.50 L367.80 101.70 L362.80 102.00 L362.70 102.20 L360.73 102.44 L358.83 102.69 L357.06 102.95 L355.42 103.23 L353.74 103.54 L351.88 103.91 L349.79 104.35 L347.59 104.84 L345.42 105.34 L343.39 105.83 L341.53 106.31 L339.83 106.78 L338.24 107.24 L336.70 107.70 L335.21 108.16 L333.76 108.62 L332.31 109.09 L330.83 109.60 L329.32 110.13 L327.81 110.68 L326.31 111.25 L324.80 111.84 L323.20 112.49 L321.46 113.22 L319.63 114.03 L317.79 114.86 L315.97 115.70 L314.07 116.63 L311.84 117.80 L308.98 119.43 L305.37 121.64 L301.21 124.35 L296.82 127.44 L292.22 131.00 L287.11 135.37 L281.29 140.76 L275.07 146.94 L269.18 153.17 L264.32 158.66 L260.76 162.95 L258.33 166.08 L256.60 168.48 L255.15 170.59 L253.81 172.63 L252.56 174.59 L251.43 176.46 L250.47 178.29 L249.75 180.19 L249.43 182.23 L249.60 184.43 L250.23 186.75 L251.18 189.17 L252.28 191.64 L253.37 194.08 L254.36 196.33 L255.18 198.26 L255.83 199.86 L256.38 201.26 L256.90 202.63 L257.44 204.07 L258.00 205.63 L258.59 207.30 L259.19 209.08 L259.81 210.98 L260.44 213.05 L261.10 215.29 L261.76 217.62 L262.39 219.94 L262.95 222.18 L263.47 224.38 L263.96 226.64 L264.45 228.98 L264.91 231.27 L265.30 233.32 L265.62 235.02 L265.85 236.39 L266.04 237.52 L266.20 238.52 L266.36 239.51 L266.57 240.57 L266.80 241.70 L267.20 241.70 L267.86 239.96 L268.48 238.23 L269.06 236.51 L269.61 234.83 L270.13 233.19 L270.67 231.54 L271.21 229.88 L271.77 228.19 L272.35 226.50 L272.95 224.79 L273.57 223.06 L274.21 221.33 L274.84 219.64 L275.47 218.04 L276.08 216.50 L276.67 215.03 L277.23 213.65 L277.76 212.39 L278.26 211.20 L278.78 209.97 L279.40 208.54 L280.17 206.79 L281.08 204.78 L282.00 202.74 L282.84 200.94 L283.59 199.37 L284.37 197.79 L285.26 196.03 L286.22 194.12 L287.15 192.31 L287.97 190.69 L288.79 189.12 L289.80 187.27 L291.16 184.85 L292.90 181.85 L294.92 178.46 L297.22 174.75 L299.82 170.72 L302.64 166.49 L305.50 162.35 L308.43 158.33 L311.75 154.09 L315.78 149.25 L320.37 144.03 L324.96 139.09 L328.95 135.09 L332.17 132.13 L334.82 129.95 L337.22 128.15 L339.54 126.52 L341.77 125.02 L343.83 123.68 L345.69 122.51 L347.40 121.48 L348.98 120.56 L350.47 119.73 L351.88 118.97 L353.24 118.26 L354.60 117.57 L356.03 116.88 L357.55 116.16 L359.12 115.43 L360.66 114.74 L362.09 114.11 L363.42 113.55 L364.69 113.04 L365.89 112.59 L367.01 112.19 L368.09 111.81 L369.24 111.41 L370.54 110.96 L372.04 110.46 L373.68 109.94 L375.38 109.42 L377.05 108.94 L378.72 108.50 L380.42 108.10 L382.17 107.74 L383.85 107.47 L385.36 107.34 L386.70 107.30 L386.20 108.87 L385.39 111.04 L384.04 114.28 L382.15 118.65 L379.94 123.67 L377.80 128.53 L376.03 132.56 L374.71 135.54 L373.73 137.74 L372.88 139.62 L371.97 141.66 L370.92 144.03 L369.77 146.61 L368.69 149.07 L367.77 151.18 L367.03 152.87 L366.41 154.30 L365.79 155.71 L365.08 157.29 L364.28 159.07 L363.47 160.87 L362.76 162.45 L362.17 163.78 L361.60 165.08 L360.92 166.64 L360.06 168.60 L359.08 170.83 L358.10 173.07 L357.18 175.14 L356.37 176.97 L355.67 178.54 L355.06 179.91 L354.47 181.21 L353.82 182.67 L353.01 184.48 L352.02 186.71 L350.92 189.20 L349.82 191.71 L348.77 194.07 L347.76 196.33 L346.77 198.55 L345.80 200.74 L344.86 202.85 L343.97 204.86 L343.10 206.81 L342.22 208.80 L341.34 210.82 L340.50 212.78 L339.77 214.62 L339.21 216.29 L338.85 217.81 L338.69 219.16 L338.71 220.33 L338.86 221.40 L339.13 222.46 L339.51 223.62 L340.01 224.92 L340.69 226.35 L341.69 228.01 L343.21 230.01 L345.34 232.36 L347.98 234.87 L350.78 237.20 L353.38 239.08 L355.63 240.48 L357.57 241.54 L359.34 242.38 L361.02 243.10 L362.66 243.74 L364.30 244.31 L365.99 244.84 L367.86 245.34 L370.05 245.87 L372.57 246.40 L375.36 246.89 L378.54 247.28 L382.50 247.55 L387.63 247.71 L393.70 247.80 L393.80 247.70 L396.27 247.66 L397.34 247.55 L397.86 247.41 L398.66 247.26 L399.84 247.04 L401.49 246.72 L403.61 246.28 L406.12 245.70 L408.84 244.97 L411.51 244.18 L413.85 243.41 L415.74 242.71 L417.29 242.08 L418.77 241.37 L420.52 240.39 L422.75 238.97 L425.45 237.03 L428.33 234.68 L431.02 232.12 L433.26 229.51 L435.00 226.94 L436.29 224.45 L437.24 222.08 L438.00 219.80 L438.20 219.70 L437.78 217.40 L437.31 215.29 L436.73 213.38 L436.06 211.59 L435.32 209.79 L434.53 207.93 L433.72 206.03 L432.90 204.13 L432.11 202.28 L431.37 200.57 L430.72 199.05 L430.14 197.72 L429.61 196.53 L429.09 195.32 L428.50 193.96 L427.79 192.30 L426.91 190.21 L425.84 187.68 L424.59 184.75 L423.21 181.55 L421.81 178.27 L420.47 175.15 L419.31 172.42 L418.33 170.12 L417.48 168.11 L416.65 166.18 L415.82 164.24 L415.01 162.36 L414.26 160.63 L413.60 159.07 L413.00 157.64 L412.43 156.29 L411.84 154.90 L411.19 153.39 L410.43 151.64 L409.56 149.60 L408.59 147.34 L407.59 145.00 L406.63 142.73 L405.73 140.62 L404.89 138.67 L404.11 136.83 L403.33 135.01 L402.55 133.18 L401.75 131.33 L400.96 129.49 L400.19 127.70 L399.45 126.00 L398.78 124.44 L398.17 123.01 L397.60 121.66 L397.04 120.35 L396.48 119.03 L395.90 117.67 L395.28 116.24 L394.64 114.75 L393.99 113.24 L393.36 111.76 L392.79 110.31 L392.31 108.92 L391.96 107.59 L391.70 106.30 L392.81 106.07 L394.21 105.88 L396.48 105.77 L399.70 105.70 L399.80 105.50 L403.04 105.40Z M389.70 115.50 L390.67 117.34 L391.66 119.32 L392.67 121.47 L393.70 123.75 L394.74 126.06 L395.72 128.27 L396.59 130.23 L397.33 131.92 L398.00 133.45 L398.71 135.10 L399.59 137.12 L400.70 139.63 L401.96 142.49 L403.27 145.47 L404.58 148.46 L405.91 151.46 L407.21 154.42 L408.42 157.17 L409.46 159.54 L410.32 161.51 L411.07 163.23 L411.85 164.98 L412.76 167.04 L413.86 169.51 L415.08 172.24 L416.29 174.97 L417.42 177.54 L418.47 179.94 L419.49 182.27 L420.48 184.51 L421.38 186.56 L422.17 188.32 L422.83 189.82 L423.43 191.17 L424.00 192.48 L424.57 193.78 L425.14 195.07 L425.70 196.33 L426.29 197.66 L426.96 199.15 L427.74 200.95 L428.69 203.11 L429.79 205.64 L430.99 208.42 L432.21 211.25 L433.31 213.89 L434.23 216.22 L435.00 218.30 L434.10 218.99 L433.17 219.64 L432.19 220.21 L431.22 220.71 L430.31 221.14 L429.48 221.52 L428.71 221.86 L427.92 222.19 L427.03 222.54 L426.00 222.93 L424.83 223.35 L423.50 223.79 L422.01 224.26 L420.40 224.75 L418.69 225.24 L416.87 225.72 L414.82 226.20 L412.49 226.70 L409.96 227.18 L407.47 227.61 L405.31 227.94 L403.63 228.18 L402.35 228.37 L401.22 228.53 L399.98 228.70 L398.48 228.85 L396.80 229.00 L396.70 229.20 L378.20 229.20 L378.00 229.00 L374.80 229.00 L374.70 228.80 L372.31 228.48 L369.74 228.11 L366.92 227.68 L363.90 227.21 L360.80 226.70 L360.70 226.50 L358.03 225.81 L355.36 225.06 L352.71 224.25 L350.20 223.42 L348.05 222.65 L346.40 222.01 L345.16 221.47 L344.15 220.93 L343.22 220.34 L342.30 219.70 L343.38 216.98 L344.47 214.33 L345.51 211.89 L346.42 209.80 L347.18 208.08 L347.82 206.63 L348.41 205.31 L349.03 203.96 L349.72 202.41 L350.52 200.63 L351.39 198.68 L352.26 196.70 L353.09 194.81 L353.89 193.02 L354.65 191.32 L355.36 189.75 L355.98 188.37 L356.53 187.15 L357.04 185.98 L357.59 184.73 L358.24 183.25 L359.09 181.37 L360.16 178.98 L361.43 176.17 L362.78 173.17 L364.08 170.28 L365.24 167.69 L366.20 165.52 L366.98 163.76 L367.62 162.31 L368.20 160.98 L368.83 159.56 L369.58 157.87 L370.51 155.79 L371.60 153.35 L372.77 150.75 L373.92 148.19 L375.04 145.70 L376.14 143.22 L377.26 140.72 L378.33 138.32 L379.29 136.17 L380.10 134.40 L380.73 133.00 L381.23 131.86 L381.68 130.84 L382.14 129.81 L382.65 128.66 L383.25 127.32 L383.95 125.77 L384.69 124.10 L385.43 122.46 L386.11 120.93 L386.78 119.50 L387.47 118.13 L388.22 116.80 L389.00 115.50Z M85.36 104.69 L83.80 105.30 L84.52 105.42 L85.63 105.54 L87.66 105.65 L90.62 105.75 L93.66 105.86 L95.91 106.02 L97.29 106.24 L98.20 106.50 L97.84 107.84 L97.43 109.16 L96.95 110.50 L96.36 111.93 L95.66 113.59 L94.84 115.51 L93.93 117.62 L93.02 119.74 L92.16 121.74 L91.33 123.65 L90.52 125.55 L89.72 127.42 L88.96 129.20 L88.24 130.88 L87.52 132.57 L86.75 134.34 L85.95 136.20 L85.13 138.11 L84.33 139.97 L83.60 141.67 L82.94 143.19 L82.31 144.70 L81.59 146.39 L80.77 148.34 L79.88 150.44 L79.01 152.48 L78.24 154.28 L77.58 155.84 L76.98 157.26 L76.37 158.70 L75.71 160.24 L75.02 161.87 L74.34 163.48 L73.69 164.99 L73.09 166.39 L72.52 167.69 L71.98 168.92 L71.46 170.10 L70.96 171.24 L70.46 172.42 L69.93 173.68 L69.34 175.08 L68.69 176.63 L67.99 178.29 L67.23 180.09 L66.35 182.15 L65.32 184.56 L64.18 187.19 L63.08 189.72 L62.13 191.92 L61.35 193.71 L60.71 195.21 L60.12 196.59 L59.55 197.93 L58.99 199.25 L58.46 200.46 L58.01 201.48 L57.64 202.32 L57.32 203.07 L56.97 203.89 L56.54 204.89 L56.01 206.15 L55.36 207.65 L54.62 209.39 L53.82 211.30 L53.06 213.29 L52.45 215.24 L52.09 217.12 L52.02 218.95 L52.27 220.83 L52.87 222.85 L53.95 225.14 L55.66 227.83 L58.03 230.84 L60.91 233.88 L64.03 236.61 L67.03 238.82 L69.65 240.47 L71.74 241.61 L73.37 242.40 L74.80 243.00 L76.24 243.54 L77.78 244.07 L79.43 244.59 L81.18 245.10 L83.06 245.60 L85.09 246.07 L87.32 246.52 L89.85 246.93 L92.77 247.28 L96.20 247.53 L100.10 247.67 L104.07 247.72 L107.52 247.69 L110.05 247.60 L111.76 247.45 L113.07 247.26 L114.31 247.04 L115.59 246.80 L116.93 246.54 L118.39 246.23 L120.02 245.84 L121.85 245.36 L123.92 244.74 L126.23 243.96 L128.72 243.00 L131.40 241.76 L134.37 240.08 L137.70 237.82 L141.18 235.03 L144.37 232.07 L146.85 229.33 L148.55 226.99 L149.64 224.98 L150.39 223.12 L151.00 221.30 L151.20 221.20 L151.17 220.11 L151.04 218.83 L150.74 217.28 L150.24 215.50 L149.58 213.62 L148.81 211.74 L147.97 209.80 L147.04 207.69 L146.02 205.40 L144.99 203.06 L143.99 200.83 L143.08 198.77 L142.24 196.84 L141.38 194.87 L140.42 192.69 L139.34 190.25 L138.19 187.65 L137.06 185.12 L136.03 182.83 L135.13 180.82 L134.34 179.05 L133.62 177.44 L132.93 175.86 L132.20 174.19 L131.38 172.33 L130.51 170.35 L129.67 168.44 L128.94 166.80 L128.35 165.44 L127.81 164.23 L127.27 163.00 L126.64 161.57 L125.84 159.76 L124.82 157.48 L123.61 154.77 L122.33 151.86 L121.09 149.04 L119.98 146.51 L119.01 144.32 L118.18 142.45 L117.44 140.83 L116.77 139.34 L116.13 137.91 L115.48 136.43 L114.79 134.83 L114.02 133.08 L113.20 131.21 L112.35 129.30 L111.52 127.46 L110.75 125.74 L110.01 124.08 L109.23 122.33 L108.35 120.32 L107.33 118.00 L106.22 115.44 L105.09 112.81 L104.01 110.25 L103.00 107.80 L103.80 107.00 L105.23 107.21 L106.64 107.45 L108.03 107.72 L109.43 108.03 L110.81 108.37 L112.18 108.73 L113.55 109.12 L114.95 109.54 L116.36 109.96 L117.69 110.37 L118.92 110.76 L120.09 111.16 L121.27 111.59 L122.50 112.05 L123.80 112.56 L125.17 113.09 L126.68 113.71 L128.57 114.54 L131.19 115.80 L134.83 117.66 L139.38 120.14 L144.39 123.08 L149.41 126.32 L154.29 129.86 L158.99 133.65 L163.30 137.45 L166.93 140.91 L169.80 143.89 L172.18 146.58 L174.37 149.21 L176.47 151.82 L178.44 154.32 L180.24 156.68 L181.95 158.99 L183.66 161.35 L185.38 163.80 L187.08 166.26 L188.71 168.68 L190.30 171.10 L191.90 173.59 L193.51 176.18 L195.10 178.80 L196.62 181.37 L198.12 183.98 L199.71 186.87 L201.52 190.26 L203.51 194.11 L205.51 198.09 L207.32 201.84 L208.86 205.15 L210.14 208.02 L211.21 210.50 L212.08 212.57 L212.78 214.28 L213.37 215.75 L213.93 217.18 L214.53 218.72 L215.20 220.45 L215.93 222.36 L216.66 224.36 L217.36 226.28 L217.97 228.06 L218.54 229.73 L219.09 231.39 L219.65 233.12 L220.22 234.90 L220.78 236.66 L221.28 238.28 L221.72 239.73 L222.11 241.11 L222.50 242.62 L222.92 244.40 L223.39 246.49 L223.88 248.81 L224.36 251.15 L224.77 253.29 L225.09 255.14 L225.37 256.87 L225.65 258.73 L225.94 260.72 L226.20 262.58 L226.38 264.08 L226.50 265.30 L226.70 265.50 L226.76 266.22 L226.85 267.16 L226.97 268.57 L227.13 270.57 L227.30 273.00 L227.50 273.20 L227.62 275.44 L227.72 277.47 L227.80 279.30 L228.00 279.50 L228.00 282.00 L228.20 282.20 L228.20 284.70 L228.30 284.80 L228.50 303.30 L228.30 303.50 L228.22 307.80 L228.12 312.07 L228.00 316.30 L227.80 316.50 L227.77 317.85 L227.73 319.35 L227.70 321.00 L227.50 321.20 L227.20 328.00 L227.00 328.20 L227.00 329.30 L226.80 329.50 L226.70 331.80 L226.50 332.00 L226.26 335.21 L226.03 337.70 L225.81 339.46 L225.61 340.90 L225.42 342.29 L225.26 343.65 L225.10 344.96 L224.92 346.31 L224.70 347.80 L224.46 349.40 L224.22 350.96 L223.98 352.42 L223.71 353.95 L223.38 355.74 L223.01 357.71 L222.68 359.53 L222.44 360.95 L222.29 361.95 L222.20 362.70 L222.00 362.80 L221.91 363.44 L221.77 364.16 L221.58 365.09 L221.32 366.32 L220.98 367.87 L220.57 369.72 L220.10 371.78 L219.58 373.97 L219.04 376.19 L218.50 378.36 L217.95 380.45 L217.42 382.45 L216.92 384.34 L216.44 386.07 L216.00 387.66 L215.55 389.15 L215.08 390.65 L214.57 392.20 L214.04 393.77 L213.50 395.32 L212.98 396.82 L212.47 398.27 L211.98 399.68 L211.49 401.04 L211.01 402.37 L210.54 403.68 L210.09 404.97 L209.68 406.25 L209.30 407.50 L209.70 407.50 L213.36 403.05 L216.54 399.08 L219.01 395.85 L220.85 393.26 L222.35 390.97 L223.74 388.72 L225.13 386.39 L226.58 383.88 L228.21 380.94 L230.18 377.21 L232.53 372.59 L235.04 367.48 L237.39 362.55 L239.34 358.29 L240.86 354.85 L242.02 352.17 L242.90 350.10 L243.58 348.47 L244.16 347.06 L244.71 345.70 L245.28 344.28 L245.88 342.74 L246.54 341.05 L247.24 339.24 L247.94 337.41 L248.59 335.69 L249.15 334.15 L249.66 332.72 L250.16 331.31 L250.67 329.87 L251.19 328.38 L251.70 326.84 L252.22 325.27 L252.75 323.65 L253.29 321.94 L253.85 320.10 L254.46 318.06 L255.13 315.79 L255.83 313.37 L256.50 311.01 L257.09 308.88 L257.58 307.00 L258.00 305.30 L258.20 305.20 L258.54 303.31 L258.89 301.42 L259.25 299.60 L259.58 297.94 L259.86 296.41 L260.09 294.88 L260.30 293.30 L260.50 293.20 L260.65 292.03 L260.80 290.87 L260.96 289.76 L261.10 288.75 L261.20 288.01 L261.30 287.70 L261.30 286.70 L261.50 286.50 L261.50 285.50 L261.70 285.30 L261.80 281.70 L262.00 281.50 L262.00 280.00 L262.20 279.80 L262.23 278.95 L262.27 278.08 L262.30 277.20 L262.50 277.00 L262.50 275.70 L262.70 275.50 L262.70 273.30 L262.80 273.20 L262.72 264.39 L262.62 256.89 L262.50 250.70 L262.30 250.50 L262.27 249.59 L262.23 248.69 L262.20 247.80 L262.00 247.70 L261.88 245.81 L261.76 244.16 L261.63 242.79 L261.45 241.47 L261.25 240.07 L261.04 238.65 L260.84 237.36 L260.64 236.19 L260.44 235.03 L260.22 233.83 L259.99 232.58 L259.73 231.24 L259.43 229.77 L259.09 228.14 L258.70 226.36 L258.26 224.49 L257.78 222.54 L257.26 220.53 L256.72 218.53 L256.18 216.57 L255.62 214.64 L254.99 212.60 L254.25 210.37 L253.43 208.02 L252.62 205.76 L251.86 203.74 L251.13 201.86 L250.29 199.82 L249.22 197.38 L247.90 194.46 L246.40 191.27 L244.79 188.02 L243.04 184.69 L240.99 181.07 L238.55 176.99 L235.74 172.57 L232.76 168.13 L229.81 163.97 L226.89 160.13 L223.71 156.27 L219.92 152.01 L215.50 147.31 L210.89 142.64 L206.64 138.56 L202.96 135.23 L199.57 132.38 L196.05 129.63 L192.15 126.78 L187.91 123.89 L183.48 121.11 L179.07 118.58 L175.01 116.42 L171.68 114.75 L169.21 113.59 L167.44 112.81 L166.03 112.23 L164.74 111.71 L163.47 111.22 L162.22 110.74 L161.02 110.30 L159.85 109.87 L158.60 109.45 L157.12 108.96 L155.30 108.39 L153.16 107.75 L150.88 107.08 L148.64 106.45 L146.48 105.87 L144.33 105.33 L142.10 104.81 L139.75 104.29 L137.27 103.80 L134.80 103.34 L132.52 102.95 L130.63 102.64 L129.14 102.43 L127.92 102.29 L126.80 102.20 L126.70 102.00 L125.50 102.00 L125.30 101.80 L124.48 101.77 L123.64 101.73 L122.80 101.70 L122.70 101.50 L120.70 101.50 L120.50 101.30 L117.80 101.30 L117.70 101.20 L106.30 101.20 L106.20 101.30 L102.70 101.30 L102.50 101.50 L101.00 101.50 L100.80 101.70 L99.94 101.73 L99.11 101.77 L98.30 101.80 L98.20 102.00 L95.70 102.36 L93.27 102.75 L91.00 103.17 L88.91 103.62 L87.04 104.13Z M100.20 115.30 L100.80 115.30 L101.43 116.38 L102.00 117.43 L102.52 118.44 L103.02 119.49 L103.55 120.65 L104.12 121.93 L104.71 123.24 L105.27 124.49 L105.80 125.66 L106.32 126.85 L106.89 128.15 L107.53 129.58 L108.22 131.16 L109.02 132.93 L109.95 135.03 L111.08 137.53 L112.40 140.44 L113.87 143.69 L115.42 147.14 L116.97 150.58 L118.40 153.77 L119.63 156.51 L120.63 158.78 L121.52 160.79 L122.47 162.94 L123.67 165.63 L125.19 169.04 L126.93 172.95 L128.68 176.86 L130.24 180.36 L131.56 183.31 L132.69 185.84 L133.75 188.21 L134.85 190.64 L136.00 193.20 L137.16 195.78 L138.25 198.21 L139.26 200.49 L140.23 202.67 L141.19 204.82 L142.14 206.95 L143.08 209.04 L143.96 211.02 L144.75 212.79 L145.41 214.31 L145.96 215.64 L146.44 216.94 L146.88 218.32 L147.30 219.80 L144.15 221.29 L140.97 222.69 L138.03 223.88 L135.64 224.75 L133.89 225.32 L132.51 225.71 L131.17 226.04 L129.68 226.38 L128.04 226.74 L126.32 227.10 L124.67 227.43 L123.16 227.72 L121.71 227.94 L120.29 228.10 L118.98 228.22 L117.80 228.30 L117.70 228.50 L116.22 228.67 L114.58 228.83 L112.80 229.00 L112.70 229.20 L95.00 229.20 L94.80 229.00 L92.25 228.89 L89.96 228.72 L87.77 228.46 L85.38 228.12 L82.74 227.70 L80.06 227.25 L77.58 226.78 L75.38 226.30 L73.38 225.81 L71.48 225.31 L69.66 224.80 L67.96 224.29 L66.39 223.78 L64.91 223.26 L63.38 222.67 L61.64 221.92 L59.58 220.92 L57.26 219.69 L54.80 218.30 L55.58 216.16 L56.35 214.13 L57.09 212.33 L57.75 210.79 L58.37 209.37 L59.08 207.76 L60.00 205.69 L61.16 203.05 L62.47 200.09 L63.74 197.22 L64.80 194.82 L65.61 192.99 L66.23 191.59 L66.78 190.35 L67.36 189.02 L68.04 187.46 L68.84 185.61 L69.75 183.51 L70.75 181.22 L71.77 178.90 L72.72 176.74 L73.55 174.85 L74.29 173.16 L75.02 171.52 L75.75 169.86 L76.47 168.24 L77.12 166.75 L77.72 165.40 L78.29 164.12 L78.85 162.84 L79.45 161.49 L80.11 159.99 L80.84 158.33 L81.62 156.56 L82.43 154.74 L83.24 152.90 L84.09 150.97 L85.03 148.87 L86.06 146.54 L87.15 144.07 L88.20 141.69 L89.14 139.53 L89.97 137.63 L90.75 135.84 L91.55 134.02 L92.38 132.16 L93.20 130.31 L93.98 128.54 L94.72 126.87 L95.40 125.30 L96.04 123.83 L96.61 122.53 L97.13 121.36 L97.63 120.27 L98.15 119.13 L98.76 117.91 L99.45 116.62Z"/><circle cx="247" cy="98" r="34" fill="currentColor"/></symbol>
+  </defs>
+</svg>
+
+<div class="app" id="app">
+  <header>
+    <div class="brand">
+      <svg role="img" aria-label="Mizan"><use href="#logo"/></svg>
+      <b>Mizan</b>
+    </div>
+    <div class="tools">
+      <div class="seg" role="group" aria-label="Language / Langue / اللغة">
+        <i class="thumb" aria-hidden="true"></i>
+        <button data-lang="fr" aria-pressed="true">FR</button>
+        <button data-lang="ar" aria-pressed="false" lang="ar">عربية</button>
+      </div>
+      <a class="admin-btn" id="adminBtn" href="/admin" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg><span data-i18n="admin_btn">Tableau de bord</span></a>
+      <button class="icon-btn help" id="help" data-i18n-aria="help" aria-label="Guide">?</button>
+      <button class="icon-btn" id="theme" aria-label="Theme">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+      <button class="icon-btn avatar" id="userBtn" aria-haspopup="true" aria-expanded="false"></button>
+      <div class="menu" id="userMenu" role="menu">
+        <div class="who"><span data-i18n="signed">Connecté en tant que</span><b id="menuName"></b><small id="menuRole"></small></div>
+        <button role="menuitem" id="editProfile" data-i18n="edit_profile">Modifier mon profil</button>
+        <a role="menuitem" id="adminLink" href="/admin" data-i18n="admin" hidden>Modération</a>
+        <button role="menuitem" id="exportChat" data-i18n="pdf_all" hidden>Télécharger le compte rendu de la consultation (PDF)</button>
+        <button role="menuitem" id="logout" data-i18n="logout">Se déconnecter</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="spacer"></div>
+    <section class="hello">
+      <h1><em id="hello">Bonjour</em><br><span data-i18n="q">Que souhaitez-vous savoir sur le droit algérien ?</span></h1>
+    </section>
+    <div class="thread" id="thread" aria-live="polite"></div>
+
+    <div class="dock">
+      <div class="composer" id="composer">
+        <div class="attached" id="attached"></div>
+        <div class="voice" id="voice" aria-hidden="true">
+          <span class="rec-dot"></span><span class="vlabel" id="vlabel"></span>
+          <div class="wave" id="wave"></div>
+          <span class="vtime" id="vtime">0:00</span>
+        </div>
+        <textarea id="input" rows="1" data-i18n-ph="ph" placeholder="Posez votre question…" aria-label="Message"></textarea>
+        <div class="bar">
+          <button class="plus" id="plus" data-i18n-aria="upload" aria-label="Ajouter un document">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+          <input type="file" id="file" accept=".pdf,.doc,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword" multiple hidden>
+          <div class="grow"></div>
+          <label class="tone" title="Ton de la réponse"><span data-i18n="tone">Ton</span>
+            <select id="tone">
+              <option value="auto" data-i18n="tone_auto">Selon mon profil</option>
+              <option value="citizen" data-i18n="tone_citizen">Simple</option>
+              <option value="business" data-i18n="tone_business">Entreprise</option>
+              <option value="student" data-i18n="tone_student">Étudiant</option>
+              <option value="pro" data-i18n="tone_pro">Juriste</option>
+            </select>
+          </label>
+          <button class="mic" id="mic" aria-pressed="false" data-i18n-aria="voice" aria-label="Dictée vocale">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+          </button>
+          <button class="send" id="send" disabled data-i18n-aria="send" aria-label="Envoyer">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="chips" id="chips" role="list"></div>
+      <section class="trends" id="trends" hidden aria-labelledby="trendsTitle">
+        <div class="trends-h"><h2 id="trendsTitle" data-i18n="trends_t">Sujets du moment</h2><span id="trendsSub"></span></div>
+        <div class="tgrid" id="tgrid"></div>
+      </section>
+      <p class="foot" id="foot"></p>
+    </div>
+    <div class="spacer"></div>
+  </main>
+</div>
+
+<div class="gate" id="gate">
+  <section class="auth" id="authCard" hidden aria-labelledby="aTitle">
+    <div class="auth-form">
+      <div class="auth-box">
+        <svg class="auth-mark" viewBox="0 0 408 364" role="img" aria-label="Mizan"><use href="#logo" width="408" height="364"/></svg>
+        <h2 class="gtitle" id="aTitle"></h2>
+        <p class="gsub" id="aSub"></p>
+        <div id="authForm">
+      <div class="field"><label for="f_user" data-i18n="f_user">Nom d’utilisateur</label>
+        <input id="f_user" autocomplete="username" autocapitalize="none" spellcheck="false" dir="auto"></div>
+      <div class="field pw"><label for="f_pass" data-i18n="f_pass">Mot de passe</label>
+        <input id="f_pass" type="password" autocomplete="current-password" dir="ltr">
+        <button class="eye" id="eye" type="button" aria-label="Show"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+      <p class="gerr" id="gerr" role="alert"></p>
+      <button class="primary" id="authBtn" type="button"></button>
+    </div>
+        <div class="or" id="googleOr" hidden><span data-i18n="or">ou</span></div>
+        <button class="gbtn" id="googleBtn" type="button" hidden><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.5-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 12-2.1 16-5.9l-7.5-5.8c-2.1 1.4-4.9 2.3-8.5 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg><span data-i18n="google">Continuer avec Google</span></button>
+        <p class="switch"><span id="swQ"></span> <button id="swBtn" type="button"></button></p>
+      </div>
+    </div>
+    <aside class="auth-brand">
+      <svg viewBox="0 0 408 364" role="img" aria-label="Mizan"><use href="#logo" width="408" height="364"/></svg>
+      <b>Mizan</b>
+      <p data-i18n="foot"></p>
+    </aside>
+  </section>
+
+  <section class="gcard wide" id="onbCard" hidden aria-labelledby="onbTitle">
+    <div class="prog" id="onbProg"></div>
+    <div class="ostep" id="onbStep"></div>
+    <h2 class="otitle" id="onbTitle"></h2>
+    <p class="osub" id="onbSub"></p>
+    <div id="onbBody"></div>
+    <div class="onav">
+      <button class="ghost" id="onbBack" type="button"></button>
+      <div class="grp"><button class="ghost" id="onbSkip" type="button"></button><button class="primary" id="onbNext" type="button"></button></div>
+    </div>
+  </section>
+</div>
+
+<div class="tour" id="tour" role="dialog" aria-modal="true" aria-labelledby="tTitle">
+  <div class="spot" id="spot"></div>
+  <div class="tip" id="tip">
+    <div class="tcount" id="tCount"></div>
+    <h3 id="tTitle"></h3><p id="tBody"></p>
+    <div class="tfoot"><div class="dots" id="tDots"></div>
+      <div class="tbtns"><button class="skip" id="tSkip"></button><button class="next" id="tNext"></button></div></div>
+  </div>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Source">
+  <button class="icon-btn close" id="closeSrc" aria-label="Close">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+  </button>
+  <h2 data-i18n="src">Source officielle</h2>
+  <div class="dmeta"><b id="s_text"></b><span id="s_jo"></span></div>
+  <div class="dtabs" id="dtabs"></div>
+  <div class="dtool">
+    <div class="grp"><button class="tbtn" id="pgPrev" aria-label="Previous page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button><span id="pgInfo">–</span><button class="tbtn" id="pgNext" aria-label="Next page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button></div>
+    <div class="grp"><button class="tbtn" id="zOut" aria-label="Zoom out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg></button><span id="zInfo">100%</span><button class="tbtn" id="zIn" aria-label="Zoom in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
+    <div class="grp"><a class="tbtn" id="s_open" href="https://www.joradp.dz" target="_blank" rel="noopener" data-i18n-title="s_open"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a><button class="tbtn" id="s_copy" type="button" data-i18n-title="s_copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button></div>
+  </div>
+  <div class="dnote" id="dnote" hidden></div>
+  <div class="pdfscroll" id="pdfscroll">
+    <div class="pdfload" id="pdfload"><span class="spin"></span><span id="pdfloadTxt"></span></div>
+    <div class="pdfpages" id="pdfpages"></div>
+    <iframe id="pdfframe" hidden title="PDF"></iframe>
+  </div>
+</aside>
+
+<script>
+/* ============================================================
+   1) BACKEND — the Mizan API (backend/, FastAPI). The page is served by it,
+      so every call is same-origin. The session is a JWT kept in localStorage.
+   ============================================================ */
+const API = window.MIZAN_API || '';
+const token = {
+  get(){ try{ return localStorage.getItem('mizan-token'); }catch(e){ return null; } },
+  set(v){ try{ localStorage.setItem('mizan-token', v); }catch(e){} },
+  del(){ try{ localStorage.removeItem('mizan-token'); }catch(e){} }
+};
+class ApiError extends Error { constructor(status, detail){ super(detail); this.status = status; } }
+async function api(path, { method = 'GET', json, form } = {}) {
+  const headers = {}, t = token.get();
+  if (t) headers.Authorization = 'Bearer ' + t;
+  if (json !== undefined) headers['Content-Type'] = 'application/json';
+  let r;
+  try{ r = await fetch(API + path, { method, headers, body: form || (json !== undefined ? JSON.stringify(json) : undefined) }); }
+  catch(e){ throw new ApiError(0, T[lang].err_net); }
+  const body = await r.json().catch(() => ({}));
+  if (r.status === 401 && path !== '/api/auth/login') signOut();               // expired or revoked session
+  if (!r.ok) throw new ApiError(r.status, typeof body.detail === 'string' ? body.detail : T[lang].err_srv);
+  return body;
+}
+// answers.json shape: { answer, refused, citations:[{text, article, passage_id?, page_url?}], passages:[] }
+async function askWorkbench({ question, files, lang, history }) {
+  const form = new FormData();
+  form.append('question', question); form.append('lang', lang);
+  form.append('history', JSON.stringify(history || []));          // earlier turns: follow-ups are understood
+  form.append('tone', $('#tone').value);                           // the answer's tone; never its sources
+  files.forEach(f => form.append('files', f, f.name));
+  return api('/api/workbench', { method: 'POST', form });
+}
+async function authenticate({ mode, username, password }) {      // mode: 'login' | 'signup'
+  const s = await api('/api/auth/' + mode, { method: 'POST', json: { username, password } });
+  token.set(s.access_token);
+  return s.user;                                                   // { username, role, profile|null }
+}
+async function googleSignIn() { location.href = API + '/api/auth/google'; }   // the server runs the OAuth flow
+async function saveProfile(profile) {
+  return api('/api/profile', { method: 'PUT', json: profile });
+}
+
+/* ============================================================ */
+const T = {
+  fr:{ hi:'Bonjour', q:'Que souhaitez-vous savoir sur le droit algérien ?', ph:'Posez votre question…',
+    upload:'Ajouter un document (PDF ou Word)', voice:'Dictée vocale', send:'Envoyer',
+    foot:'Chaque réponse cite le texte et l’article du Journal Officiel.',
+    src:'Source officielle', s_text:'Texte', s_art:'Article', s_pass:'Passage', s_page:'La page du Journal Officiel s’affichera ici.', s_open:'Ouvrir le PDF sur joradp.dz',
+    demo_ask:'Ici apparaîtra la réponse, rédigée dans la langue de la question.',
+    demo_check:'Ici apparaîtront les points manquants et contraires à la loi, chacun avec son article et une correction.',
+    demo_draft:'Ici apparaîtra le projet de document, chaque obligation renvoyant à sa source.',
+    demo_text:'Type et numéro du texte', demo_art:'art. n°', no_doc:'Joignez d’abord un document à vérifier.', no_voice:'La dictée vocale n’est pas disponible sur ce navigateur.', speech:'fr-FR',
+    hi_comma:', ', signed:'Connecté en tant que', edit_profile:'Modifier mon profil', admin:'Modération', admin_btn:'Tableau de bord', logout:'Se déconnecter',
+    f_user:'Nom d’utilisateur', f_pass:'Mot de passe', show:'Afficher le mot de passe', hide:'Masquer le mot de passe',
+    a_t_in:'Bon retour', a_s_in:'Connectez-vous pour accéder à Mizan.', a_t_up:'Créer votre compte', a_s_up:'Quelques secondes suffisent pour commencer.',
+    btn_in:'Se connecter', btn_up:'Créer mon compte', sw_q_in:'Pas encore de compte ?', sw_in:'Créer un compte', sw_q_up:'Déjà inscrit ?', sw_up:'Se connecter',
+    err_user:'Le nom d’utilisateur doit contenir au moins 3 caractères.', err_pass:'Le mot de passe doit contenir au moins 6 caractères.', sources:'Sources', trends_t:'Sujets du moment', trends_sub:'Les domaines les plus consultés ces 30 derniers jours', trends_q:'questions', trends_ai:'✦ Suggestions IA', pdf_one:'Enregistrer en PDF', chg_del:'Texte supprimé', chg_add:'Texte ajouté', wait:['Analyse de la question…','Lecture du document…','Recherche dans le Journal Officiel…','Lecture des articles pertinents…','Rédaction de la réponse…','Vérification des sources…'], tone:'Ton', tone_auto:'Selon mon profil', tone_citizen:'Simple', tone_business:'Entreprise', tone_student:'Étudiant', tone_pro:'Juriste', pdf_doc:'Télécharger le document (PDF)', pdf_all:'Télécharger le compte rendu de la consultation (PDF)', pdf_busy:'Préparation du PDF…', pdf_fail:'Échec de l’export PDF', asked:'Question comprise :', google:'Continuer avec Google', or:'ou', err_google:'Connexion Google impossible. Réessayez.', o_tn:'Comment souhaitez-vous qu’on vous appelle ?', o_sn:'Votre prénom ou un surnom : c’est ainsi que Mizan vous saluera.', f_name:'Prénom ou surnom', err_fail:'Connexion impossible. Réessayez.', err_wrong:'Nom d’utilisateur ou mot de passe incorrect.', err_taken:'Ce nom d’utilisateur est déjà pris.', err_net:'Serveur injoignable. Vérifiez votre connexion.', err_srv:'Le serveur n’a pas pu répondre. Réessayez.', role:{pro:'Professionnel du droit', student:'Étudiant', business:'Entreprise', citizen:'Citoyen'},
+    o_step:'Étape {n} sur {t}', o_next:'Continuer', o_back:'Retour', o_skip:'Passer', o_cancel:'Annuler', o_done:'Terminer',
+    o_t1:'Quel est votre profil ?', o_s1:'Cela nous aide à adapter le niveau et le ton des réponses.',
+    o_t2:'Que souhaitez-vous faire avec Mizan ?', o_s2:'Vous pouvez choisir plusieurs objectifs.',
+    o_t3:'Quels domaines vous intéressent ?', o_s3:'Facultatif : choisissez-en autant que vous voulez.',
+    bg:[['pro','Professionnel du droit','Avocat, juriste, notaire, magistrat…'],['student','Étudiant ou chercheur','Droit et sciences juridiques'],['business','Entreprise ou entrepreneur','Gérant, RH, comptable…'],['citizen','Particulier','Je veux simplement comprendre']],
+    intents:[['rights','Comprendre mes droits et obligations'],['check','Vérifier un contrat ou un document'],['draft','Préparer ou rédiger un acte'],['research','Faire une recherche juridique'],['learn','Apprendre et réviser']],
+    domains:[['work','Droit du travail'],['business','Droit des affaires'],['family','Famille et statut personnel'],['property','Immobilier et foncier'],['admin','Administratif et fiscal'],['criminal','Pénal'],['other','Autre']],
+    s_jo:'Journal officiel', s_pg:'Page', pdf_loading:'Chargement du PDF officiel…', pdf_noloc:'Passage non repéré automatiquement : la page {n} est affichée.', pdf_cors:'Affichage simplifié : la visionneuse n’a pas pu se charger (connexion internet ?), le surlignage est donc indisponible.', pdf_err:'Impossible de charger ce PDF : le serveur ne l’a pas trouvé, ni sur joradp.dz.', s_sum:'Passage (résumé)', s_copy:'Copier la citation', s_copied:'Copié ✓',
+    kb:'Ko', mb:'Mo', err_type:'Format non pris en charge : PDF ou Word uniquement.', err_size:'Fichier trop volumineux (20 Mo maximum).', uploading:'Envoi…',
+    chips:['Quels sont mes droits en cas de licenciement ?','Comment créer une SARL en Algérie ?','Quelles sont les clauses obligatoires d’un contrat de bail ?','Quel est le délai pour faire appel d’un jugement ?'],
+    listen:'Je vous écoute…', help:'Guide d’utilisation', next:'Suivant', skip:'Passer', done:'Compris',
+    tour:[
+      ['Votre langue','Passez du français à l’arabe à tout moment : l’interface s’adapte instantanément.'],
+      ['Joignez un document judiciaire','Utilisez ce bouton pour ajouter un document juridique ou judiciaire (PDF ou Word) à faire vérifier.'],
+      ['Parlez, c’est plus simple','Utilisez le message vocal pour mieux expliquer votre besoin : dictez votre question, elle s’écrit toute seule.'],
+      ['Des réponses sourcées','Écrivez votre question ici. Chaque réponse cite le texte et l’article du Journal Officiel, et un clic ouvre la source.']
+    ] },
+  ar:{ hi:'مرحبًا', q:'ماذا تريد أن تعرف عن القانون الجزائري؟', ph:'اطرح سؤالك…',
+    upload:'إضافة وثيقة (PDF أو Word)', voice:'إملاء صوتي', send:'إرسال',
+    foot:'كل إجابة تذكر النص والمادة من الجريدة الرسمية.',
+    src:'المصدر الرسمي', s_text:'النص', s_art:'المادة', s_pass:'المقطع', s_page:'ستظهر هنا صفحة الجريدة الرسمية.', s_open:'فتح ملف PDF على joradp.dz',
+    demo_ask:'ستظهر الإجابة هنا بلغة السؤال.',
+    demo_check:'ستظهر هنا النقائص والمخالفات للقانون، كل نقطة مع مادتها وتصحيحها.',
+    demo_draft:'سيظهر هنا مشروع الوثيقة، وكل التزام فيه مرتبط بمصدره.',
+    demo_text:'نوع النص ورقمه', demo_art:'المادة رقم', no_doc:'أرفق أولًا وثيقة لفحصها.', no_voice:'الإملاء الصوتي غير متاح في هذا المتصفح.', speech:'ar-DZ',
+    hi_comma:'، ', signed:'مسجّل الدخول باسم', edit_profile:'تعديل ملفي', admin:'الإشراف', admin_btn:'لوحة الإشراف', logout:'تسجيل الخروج',
+    f_user:'اسم المستخدم', f_pass:'كلمة المرور', show:'إظهار كلمة المرور', hide:'إخفاء كلمة المرور',
+    a_t_in:'أهلًا بعودتك', a_s_in:'سجّل الدخول للوصول إلى ميزان.', a_t_up:'أنشئ حسابك', a_s_up:'بضع ثوانٍ فقط لتبدأ.',
+    btn_in:'تسجيل الدخول', btn_up:'إنشاء الحساب', sw_q_in:'ليس لديك حساب؟', sw_in:'أنشئ حسابًا', sw_q_up:'لديك حساب بالفعل؟', sw_up:'سجّل الدخول',
+    err_user:'يجب أن يتكوّن اسم المستخدم من 3 أحرف على الأقل.', err_pass:'يجب أن تتكوّن كلمة المرور من 6 أحرف على الأقل.', sources:'المصادر', trends_t:'مواضيع الساعة', trends_sub:'المجالات الأكثر طلبًا خلال 30 يومًا الأخيرة', trends_q:'سؤال', trends_ai:'✦ اقتراحات ذكية', pdf_one:'حفظ بصيغة PDF', chg_del:'نص محذوف', chg_add:'نص مضاف', wait:['تحليل السؤال…','قراءة الوثيقة…','البحث في الجريدة الرسمية…','قراءة المواد ذات الصلة…','تحرير الإجابة…','التحقق من المصادر…'], tone:'الأسلوب', tone_auto:'حسب ملفي', tone_citizen:'مبسّط', tone_business:'مؤسسة', tone_student:'طالب', tone_pro:'قانوني', pdf_doc:'تحميل الوثيقة (PDF)', pdf_all:'تحميل محضر الاستشارة (PDF)', pdf_busy:'جارٍ إعداد ملف PDF…', pdf_fail:'تعذّر تصدير ملف PDF', asked:'السؤال كما فُهم:', google:'المتابعة عبر Google', or:'أو', err_google:'تعذّر تسجيل الدخول عبر Google. حاول مجددًا.', o_tn:'بماذا تحب أن نناديك؟', o_sn:'اسمك أو لقبك: هكذا سيرحّب بك ميزان.', f_name:'الاسم أو اللقب', err_fail:'تعذّر تسجيل الدخول. حاول مجددًا.', err_wrong:'اسم المستخدم أو كلمة المرور غير صحيحة.', err_taken:'اسم المستخدم هذا مستعمل بالفعل.', err_net:'تعذّر الاتصال بالخادم. تحقق من اتصالك.', err_srv:'لم يتمكن الخادم من الرد. حاول مجددًا.', role:{pro:'مهني في القانون', student:'طالب', business:'مؤسسة', citizen:'مواطن'},
+    o_step:'الخطوة {n} من {t}', o_next:'متابعة', o_back:'رجوع', o_skip:'تخطي', o_cancel:'إلغاء', o_done:'إنهاء',
+    o_t1:'ما هو ملفّك؟', o_s1:'يساعدنا ذلك على ملاءمة مستوى الإجابات وأسلوبها.',
+    o_t2:'ماذا تريد أن تفعل مع ميزان؟', o_s2:'يمكنك اختيار أكثر من هدف.',
+    o_t3:'ما هي المجالات التي تهمّك؟', o_s3:'اختياري: اختر ما تشاء.',
+    bg:[['pro','مهني في القانون','محامٍ، مستشار قانوني، موثّق، قاضٍ…'],['student','طالب أو باحث','القانون والعلوم القانونية'],['business','مؤسسة أو صاحب مشروع','مسيّر، موارد بشرية، محاسب…'],['citizen','فرد','أريد فقط أن أفهم']],
+    intents:[['rights','فهم حقوقي والتزاماتي'],['check','التحقق من عقد أو وثيقة'],['draft','تحضير أو صياغة عقد'],['research','إجراء بحث قانوني'],['learn','التعلّم والمراجعة']],
+    domains:[['work','قانون العمل'],['business','قانون الأعمال'],['family','الأسرة والأحوال الشخصية'],['property','العقار'],['admin','الإداري والجبائي'],['criminal','الجزائي'],['other','أخرى']],
+    s_jo:'الجريدة الرسمية', s_pg:'الصفحة', pdf_loading:'جارٍ تحميل ملف PDF الرسمي…', pdf_noloc:'تعذّر تحديد المقطع تلقائيًا: يتم عرض الصفحة {n}.', pdf_cors:'عرض مبسّط: تعذّر تحميل أداة العرض (الاتصال بالإنترنت؟)، لذلك لا يتوفر التظليل.', pdf_err:'تعذّر تحميل ملف PDF هذا: لم يجده الخادم، ولا على موقع joradp.dz.', s_sum:'المقطع (ملخّص)', s_copy:'نسخ الاستشهاد', s_copied:'تم النسخ ✓',
+    kb:'ك.ب', mb:'م.ب', err_type:'صيغة غير مدعومة: PDF أو Word فقط.', err_size:'الملف كبير جدًا (20 م.ب كحد أقصى).', uploading:'جارٍ الرفع…',
+    chips:['ما هي حقوقي في حالة الفصل من العمل؟','كيف أؤسس شركة ذات مسؤولية محدودة في الجزائر؟','ما هي البنود الإلزامية في عقد الإيجار؟','ما هو أجل الاستئناف ضد حكم قضائي؟'],
+    listen:'أنا أستمع إليك…', help:'دليل الاستخدام', next:'التالي', skip:'تخطي', done:'فهمت',
+    tour:[
+      ['لغتك','بدّل بين الفرنسية والعربية في أي وقت، وتتكيّف الواجهة فورًا.'],
+      ['أرفق وثيقتك القضائية','استعمل هذا الزر لإضافة وثيقة قانونية أو قضائية (PDF أو Word) لفحصها.'],
+      ['تحدّث بدل الكتابة','استعمل الرسالة الصوتية لتشرح حاجتك بشكل أفضل: أملِ سؤالك وسيُكتب تلقائيًا.'],
+      ['إجابات موثّقة','اكتب سؤالك هنا. كل إجابة تذكر النص والمادة من الجريدة الرسمية، ونقرة واحدة تفتح المصدر.']
+    ] }
+};
+
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const root = document.documentElement, input = $('#input'), send = $('#send'), attached = $('#attached'), thread = $('#thread');
+let lang = 'fr', files = [], rec = null;
+
+/* ---------- language & theme ---------- */
+function applyLang(l){
+  root.classList.add('switching');
+  lang = l; root.lang = l; root.dir = l === 'ar' ? 'rtl' : 'ltr';
+  $$('[data-i18n]').forEach(e => e.textContent = T[l][e.dataset.i18n]);
+  $$('[data-i18n-title]').forEach(e => { e.title = T[l][e.dataset.i18nTitle]; });
+  $$('[data-i18n-aria]').forEach(e => e.setAttribute('aria-label', T[l][e.dataset.i18nAria]));
+  $$('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === l));
+  $('#foot').textContent = T[l].foot; input.placeholder = T[l].ph;
+  if (rec) rec.lang = T[l].speech;
+  $('#vlabel').textContent = T[l].listen; renderTour(); renderChips(); loadTrends(); renderFiles(); greet(); renderAuth(); renderUser(); if (!$('#onbCard').hidden) renderOnb();
+  requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('switching')));
+}
+/* sliding pill behind the active language button */
+function moveThumb(){
+  const seg = $('.seg'), th = $('.seg .thumb'), b = $('.seg [aria-pressed="true"]');
+  if (!seg || !th || !b) return;
+  th.style.width = b.offsetWidth + 'px'; th.style.transform = 'translateX(' + b.offsetLeft + 'px)';
+}
+/* make sure the Arabic faces are ready before swapping, so text never flashes in a fallback font */
+function fontsFor(l){
+  if (l !== 'ar' || !document.fonts) return Promise.resolve();
+  const load = Promise.all([document.fonts.load('400 18px "Amiri"', 'عربية'), document.fonts.load('400 16px "Noto Sans Arabic"', 'عربية'), document.fonts.load('500 16px "Noto Sans Arabic"', 'عربية')]).catch(() => {});
+  return Promise.race([load, wait(900)]);
+}
+let langReady = false, langBusy = false, langNext = null;
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+function setLang(l){
+  if (!langReady || reduceMotion.matches){ applyLang(l); moveThumb(); return; }
+  if (langBusy){ langNext = l; return; }
+  if (l === lang) return;
+  langBusy = true;
+  $$('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === l)); moveThumb();   // pill starts sliding right away
+  root.classList.add('lang-out');                                                                     // content eases out
+  Promise.all([wait(190), fontsFor(l)]).then(() => {
+    applyLang(l); moveThumb();                                                                        // swap text + direction while hidden
+    requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(() => {
+      root.classList.remove('lang-out');                                                              // content eases back in
+      setTimeout(() => { langBusy = false; const n = langNext; langNext = null; if (n && n !== lang) setLang(n); }, 360);
+    })));
+  });
+}
+window.addEventListener('resize', moveThumb);
+if (document.fonts) document.fonts.ready.then(moveThumb);
+function setTheme(t){ root.dataset.theme = t; try{localStorage.setItem('mizan-theme',t)}catch(e){} }
+(function(){
+  let t; try{ t = localStorage.getItem('mizan-theme') }catch(e){}
+  setTheme(t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+})();
+$('#theme').onclick = () => setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
+$$('[data-lang]').forEach(b => b.onclick = () => setLang(b.dataset.lang));
+
+/* ---------- input ---------- */
+function refresh(){ send.disabled = (!input.value.trim() && !files.length) || files.some(f => !f.done); }
+input.addEventListener('input', () => { input.style.height = 'auto'; input.style.height = input.scrollHeight + 'px'; refresh(); });
+input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing){ e.preventDefault(); submit(); } });
+send.onclick = submit;
+
+/* ---------- documents ---------- */
+const OK = /\.(pdf|docx?)$/i, MAX = 20 * 1024 * 1024;
+const fileIcon = name => {
+  const pdf = /\.pdf$/i.test(name), c = pdf ? '#D64545' : '#2B6CB0', t = pdf ? 'PDF' : 'DOC';
+  return '<span class="ficon" style="--c:' + c + '"><svg viewBox="0 0 30 36" fill="none"><path d="M3 2.5h16l8 8V33a1.5 1.5 0 0 1-1.5 1.5h-22A1.5 1.5 0 0 1 2 33V4A1.5 1.5 0 0 1 3 2.5z" fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M19 2.5v8h8" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><text x="14.5" y="27" text-anchor="middle" font-family="Inter,sans-serif" font-size="8.5" font-weight="700" fill="currentColor">' + t + '</text></svg></span>';
+};
+const fmtSize = n => n < 1048576 ? Math.max(1, Math.round(n / 1024)) + ' ' + T[lang].kb : (n / 1048576).toFixed(1) + ' ' + T[lang].mb;
+function addFiles(list){
+  [...list].forEach(f => {
+    if (!OK.test(f.name)){ $('#foot').textContent = T[lang].err_type; return; }
+    if (f.size > MAX){ $('#foot').textContent = T[lang].err_size; return; }
+    const it = { file: f, pct: 0, done: false }; files.push(it); track(it);
+  });
+  renderFiles(); refresh();
+}
+/* Progress: real FileReader progress, eased so it is always visible.
+   Replace with your real upload progress (XHR upload.onprogress) when the backend is wired. */
+function track(it){
+  const t0 = performance.now(), dur = Math.min(2200, 700 + it.file.size / 4000);
+  let read = false; const fr = new FileReader();
+  fr.onload = fr.onerror = () => { read = true; };
+  fr.readAsArrayBuffer(it.file);
+  (function tick(){
+    if (!files.includes(it)) return;
+    const t = Math.min(1, (performance.now() - t0) / dur), e = 1 - Math.pow(1 - t, 3);
+    it.pct = read ? e : Math.min(e, .92);
+    if (t >= 1 && read){ it.pct = 1; it.done = true; }
+    paint(it); refresh();
+    if (!it.done) requestAnimationFrame(tick);
+  })();
+}
+function paint(it){
+  if (!it.el) return;
+  it.el.classList.toggle('done', it.done);
+  it.el.querySelector('.fbar i').style.width = Math.round(it.pct * 100) + '%';
+  it.el.querySelector('.sub').textContent = it.done ? fmtSize(it.file.size) : T[lang].uploading + ' ' + Math.round(it.pct * 100) + '%';
+}
+function renderFiles(){
+  attached.replaceChildren(...files.map(it => {
+    const d = document.createElement('div'); d.className = 'file'; it.el = d;
+    d.innerHTML = fileIcon(it.file.name) + '<div class="fmeta"><span class="fname"></span><span class="fsub"><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span class="sub"></span></span></div><div class="fbar"><i></i></div><button class="fx" aria-label="Remove">×</button>';
+    d.querySelector('.fname').textContent = it.file.name;
+    d.querySelector('.fx').onclick = () => { files.splice(files.indexOf(it), 1); renderFiles(); refresh(); };
+    paint(it); return d;
+  }));
+}
+$('#plus').onclick = () => $('#file').click();
+$('#file').onchange = e => { addFiles(e.target.files); e.target.value = ''; };
+const box = $('#composer');
+['dragenter','dragover'].forEach(ev => box.addEventListener(ev, e => { e.preventDefault(); box.classList.add('drag'); }));
+['dragleave','drop'].forEach(ev => box.addEventListener(ev, e => { e.preventDefault(); box.classList.remove('drag'); }));
+box.addEventListener('drop', e => addFiles(e.dataTransfer.files));
+
+/* ---------- voice (live waveform) ---------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const mic = $('#mic'), wave = $('#wave'), BARS = 40;
+for (let i = 0; i < BARS; i++) wave.append(document.createElement('i'));
+const bars = [...wave.children];
+let vStream = null, vCtx = null, vAn = null, vData = null, vRaf = 0, vOn = false, vStart = 0;
+
+async function startViz(){
+  vOn = true; vStart = Date.now();
+  try{
+    const st = await navigator.mediaDevices.getUserMedia({ audio:true });
+    if (!vOn){ st.getTracks().forEach(t => t.stop()); return; }
+    vStream = st; vCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const src = vCtx.createMediaStreamSource(st);
+    vAn = vCtx.createAnalyser(); vAn.fftSize = 128; vAn.smoothingTimeConstant = .75;
+    src.connect(vAn); vData = new Uint8Array(vAn.frequencyBinCount);
+  }catch(e){ vAn = null; }            // no analyser: animated fallback below
+  const loop = () => {
+    if (!vOn) return;
+    const t = Date.now() - vStart;
+    if (vAn) vAn.getByteFrequencyData(vData);
+    bars.forEach((el, i) => {
+      const d = Math.abs(i - (BARS - 1) / 2) / ((BARS - 1) / 2);          // 0 centre → 1 edges
+      let v;
+      if (vAn) v = Math.min(1, (vData[Math.floor(d * 22)] / 255) * 1.7);
+      else v = .3 + .7 * Math.abs(Math.sin(t / 190 + i * .5) * Math.sin(t / 470 + i * .23));
+      el.style.transform = 'scaleY(' + Math.max(.1, v * (1 - d * .35)).toFixed(3) + ')';
+    });
+    const sec = Math.floor(t / 1000); $('#vtime').textContent = Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
+    vRaf = requestAnimationFrame(loop);
+  };
+  loop();
+}
+function stopViz(){
+  vOn = false; cancelAnimationFrame(vRaf);
+  if (vStream) vStream.getTracks().forEach(t => t.stop());
+  if (vCtx) vCtx.close().catch(() => {});
+  vStream = vCtx = vAn = null; bars.forEach(el => el.style.transform = '');
+  box.classList.remove('listening'); $('#voice').setAttribute('aria-hidden', 'true');
+}
+mic.onclick = () => {
+  if (!SR){ $('#foot').textContent = T[lang].no_voice; return; }
+  if (rec){ rec.stop(); return; }
+  rec = new SR(); rec.lang = T[lang].speech; rec.interimResults = true; rec.continuous = true;
+  const base = input.value ? input.value + ' ' : '';
+  rec.onresult = e => {
+    input.value = base + [...e.results].map(r => r[0].transcript).join('');
+    input.dispatchEvent(new Event('input'));
+  };
+  rec.onend = () => { rec = null; mic.setAttribute('aria-pressed', 'false'); stopViz(); };
+  rec.onerror = e => { if (/not-allowed|service-not-allowed/.test(e.error)) $('#foot').textContent = T[lang].no_voice; rec && rec.stop(); };
+  rec.start(); mic.setAttribute('aria-pressed', 'true');
+  box.classList.add('listening'); $('#voice').setAttribute('aria-hidden', 'false'); startViz();
+};
+
+/* ---------- conversation ---------- */
+let exchanges = [];                                   // what the PDF export saves: {question, answer, lang, asked_at, citations}
+let turns = [];                                       // this chat's turns {question, answer}, sent with each message
+const ICON_PDF = '<svg class="pdfi" viewBox="0 0 22 26" aria-hidden="true"><path d="M2 3a2 2 0 0 1 2-2h9l7 7v15a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z" fill="#D64545"/><path d="M13 1v5a2 2 0 0 0 2 2h5z" fill="#fff" fill-opacity=".4"/><text x="11" y="21" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="7.4" font-weight="800" fill="#fff">PDF</text></svg>';
+const ICON_PAGE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h6M8 11h6"/></svg>';
+function add(cls, html){ const d = document.createElement('div'); d.className = 'msg ' + cls; d.dir = 'auto'; if (html) d.innerHTML = html; thread.append(d); thread.scrollTop = thread.scrollHeight; return d; }
+
+/* Answers come as light Markdown (headings, lists, **bold**) with [[n]] marks: n is the answer's n-th citation.
+   The text is escaped first, so only the tags made here can appear. */
+const escHtml = s => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+function mdInline(s){
+  return s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+          .replace(/(^|[^*\w])\*(?!\s)(.+?)(?<!\s)\*(?!\w)/g, '$1<em>$2</em>')
+          .replace(/`([^`]+)`/g, '<code>$1</code>')
+          .replace(/~~(.+?)~~/g, '<del class="chg">$1</del>')             // a correction: words removed
+          .replace(/\+\+(.+?)\+\+/g, '<ins class="chg">$1</ins>')        // ... and words added
+          .replace(/~~(.+?)(?=\s*(?:»|\[\[|$))/, '<del class="chg">$1</del>')   // a mark left open: closed at the clause's end
+          .replace(/\+\+(.+?)(?=\s*(?:»|\[\[|$))/, '<ins class="chg">$1</ins>')
+          .replace(/\[\[(\d{1,3})\]\]/g, '<button type="button" class="ref" data-cite="$1"></button>');
+}
+function renderMarkdown(text){
+  let html = '', list = null, para = [];
+  const flush = () => { if (para.length){ html += '<p>' + para.map(mdInline).join('<br>') + '</p>'; para = []; } };
+  const close = () => { if (list){ html += '</' + list + '>'; list = null; } };
+  const open = kind => { flush(); if (list !== kind){ close(); html += '<' + kind + '>'; list = kind; } };
+  for (const raw of String(text || '').replace(/\r/g, '').split('\n')){
+    const l = escHtml(raw.trimEnd()); let m;
+    if (!l.trim()){ flush(); close(); }
+    else if ((m = l.match(/^\s*#{1,6}\s+(.*)$/))){ flush(); close(); html += '<h4>' + mdInline(m[1]) + '</h4>'; }
+    else if ((m = l.match(/^\s*[-*•]\s+(.*)$/))){ open('ul'); html += '<li>' + mdInline(m[1]) + '</li>'; }
+    else if ((m = l.match(/^\s*\d+[.)]\s+(.*)$/))){ open('ol'); html += '<li>' + mdInline(m[1]) + '</li>'; }
+    else { close(); para.push(l); }
+  }
+  flush(); close();
+  return html;
+}
+function citeButton(b, ci, all){
+  b.innerHTML = (/\.pdf(\b|$)/i.test(ci.page_url || '') ? ICON_PDF : '') + '<span></span>';
+  b.querySelector('span').textContent = ci.article || ci.text; b.title = ci.text + ' · ' + ci.article;
+  b.onclick = () => openSource(ci, all);
+}
+
+const ICON_DL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>';
+const textLang = t => ((t.match(/[\u0600-\u06FF]/g) || []).length > (t.match(/[A-Za-zÀ-ÿ]/g) || []).length ? 'ar' : 'fr');
+const ICON_DOC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 13h6M9 17h6"/></svg>';
+const DRAFT_ASK = /r[ée]dig|r[ée]diger|draft|[ée]cri[rsv]|[ée]tabli[rs]|pr[ée]pare[rz]?|mod[èe]le de|g[ée]n[èe]re|reformul|corrig|version conforme|\b(?:write|prepare)\b|اكتب|أكتب|حرر|حرّر|صياغة|صغ|أعد|إعداد|نموذج/i;
+const DRAFT_TITLE = /^#{1,6}\s+.*(r[èe]glement|contrat|politique|charte|convention|statuts|note de service|lettre|نظام|عقد|لائحة|ميثاق|مذكرة|اتفاقية)/im;
+const isDraft = (q, a) => DRAFT_TITLE.test(a) || (DRAFT_ASK.test(q) && (a.match(/^#{1,6}\s/gm) || []).length >= 2);
+async function exportDoc(ex, btn){
+  const label = btn.querySelector('span'), old = label.textContent;
+  btn.classList.add('loading'); label.textContent = T[lang].pdf_busy;
+  try{
+    const r = await fetch(API + '/api/export/document', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token.get() },
+      body: JSON.stringify({ lang: ex.lang, answer: ex.answer, citations: ex.citations }) });
+    if (r.status === 401) return signOut();
+    if (!r.ok) throw new Error(r.status);
+    const name = ((r.headers.get('Content-Disposition') || '').match(/filename="([^"]+)"/) || [])[1] || 'mizan-projet.pdf';
+    const a = document.createElement('a'); a.href = URL.createObjectURL(await r.blob()); a.download = name;
+    document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+    label.textContent = old;
+  }catch(e){ label.textContent = T[lang].pdf_fail; setTimeout(() => { label.textContent = old; }, 2500); }
+  finally{ btn.classList.remove('loading'); }
+}
+// While the answer is prepared: the pipeline's stages, in order, then the last one stays until the answer comes.
+const WAIT_AT = [0, 2500, 7000, 14000, 24000, 38000];
+function waitSteps(bot, hasFiles){
+  const steps = T[lang].wait.filter((_, i) => hasFiles || i !== 1);
+  const label = bot.querySelector('.wstep'); let i = 0;
+  const show = () => { if (!label.isConnected) return; label.textContent = steps[i];
+    if (++i < steps.length) setTimeout(show, WAIT_AT[i] - WAIT_AT[i - 1]); };
+  show();
+}
+async function exportPdf(list, btn){
+  const label = btn && btn.querySelector('span'), old = label && label.textContent;
+  if (btn){ btn.classList.add('loading'); if (label) label.textContent = T[lang].pdf_busy; }
+  try{
+    const r = await fetch(API + '/api/export/pdf', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token.get() },
+      body: JSON.stringify({ lang, exchanges: list }) });
+    if (r.status === 401) return signOut();
+    if (!r.ok) throw new Error(r.status);
+    const name = ((r.headers.get('Content-Disposition') || '').match(/filename="([^"]+)"/) || [])[1] || 'mizan.pdf';
+    const a = document.createElement('a'); a.href = URL.createObjectURL(await r.blob()); a.download = name;
+    document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+    if (label) label.textContent = old;
+  }catch(e){ if (label){ label.textContent = T[lang].pdf_fail; setTimeout(() => { label.textContent = old; }, 2500); } }
+  finally{ if (btn) btn.classList.remove('loading'); }
+}
+$('#exportChat').onclick = () => { closeMenu(); if (exchanges.length) exportPdf(exchanges); };
+
+async function submit(){
+  const question = input.value.trim();
+  if (send.disabled) return;
+  const sent = { question, files: files.map(x => x.file), lang, history: turns.slice(-4) };
+  document.body.classList.add('chatting'); $('#main').classList.add('chatting');
+  const u = add('user'); u.textContent = question;
+  if (sent.files.length){ const w = document.createElement('div'); w.className = 'files'; sent.files.forEach(f => { const c = document.createElement('div'); c.className = 'file'; c.innerHTML = fileIcon(f.name) + '<div class="fmeta"><span class="fname"></span><span class="fsub"></span></div>'; c.querySelector('.fname').textContent = f.name; c.querySelector('.fsub').textContent = fmtSize(f.size); w.append(c); }); u.append(w); }
+  input.value = ''; input.style.height = 'auto'; files = []; renderFiles(); refresh(); $('#foot').textContent = T[lang].foot;
+  if (rec) rec.stop();
+  const bot = add('bot', '<div class="wait"><div class="typing"><i></i><i></i><i></i></div><span class="wstep"></span></div>');
+  waitSteps(bot, sent.files.length > 0);
+  try{
+    const r = await askWorkbench(sent);
+    bot.replaceChildren();
+    if (r.asked){ const a = document.createElement('p'); a.className = 'asked'; a.textContent = T[lang].asked + ' ' + r.asked; bot.append(a); }
+    const body = document.createElement('div'); body.className = 'md'; body.innerHTML = renderMarkdown(r.answer); bot.append(body);
+    if (body.querySelector('.chg')){                // a corrected document: a legend for the marks
+      const lg = document.createElement('div'); lg.className = 'chglegend';
+      lg.innerHTML = '<span><del class="chg"></del></span><span><ins class="chg"></ins></span>';
+      lg.querySelector('del').textContent = T[lang].chg_del; lg.querySelector('ins').textContent = T[lang].chg_add;
+      body.before(lg);
+    }
+    body.querySelectorAll('.ref').forEach(b => { const ci = (r.citations || [])[+b.dataset.cite - 1]; if (ci) citeButton(b, ci, r.citations); else { const t = b.previousSibling; if (t && t.nodeType === 3) t.textContent = t.textContent.replace(/\s+$/, ''); b.remove(); } });
+    const named = sent.files.length ? ' [' + sent.files.map(f => f.name).join(', ') + ']' : '';
+    turns.push({ question: question + named, answer: r.answer.replace(/\s*\[\[\d+\]\]/g, '') });
+    const ex = { question: (question + named).trim(), answer: r.answer, lang: textLang(r.answer), asked_at: new Date().toISOString(),
+                 citations: (r.citations || []).map(c => ({ text: c.text, article: c.article, jo: c.jo || null, page: c.page || null, highlight: (c.highlight || []).slice(0, 3) })) };
+    if (!r.refused){ exchanges.push(ex); $('#exportChat').hidden = false; }
+    if (r.citations && r.citations.length){
+      const h = document.createElement('div'); h.className = 'cites-h'; h.textContent = T[lang].sources; bot.append(h);
+      const c = document.createElement('div'); c.className = 'cites';
+      r.citations.forEach(ci => {
+        const b = document.createElement('button'); b.className = 'cite'; b.innerHTML = (/\.pdf(\b|$)/i.test(ci.page_url || '') ? ICON_PDF : ICON_PAGE) + '<span></span>';
+        b.querySelector('span').textContent = ci.text + ' · ' + ci.article;
+        b.onclick = () => openSource(ci, r.citations);
+        c.append(b);
+      });
+      bot.append(c);
+    }
+    if (!r.refused){
+      const acts = document.createElement('div'); acts.className = 'acts';
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'act'; b.innerHTML = ICON_DL + '<span data-i18n="pdf_one"></span>';
+      b.querySelector('span').textContent = T[lang].pdf_one; b.onclick = () => exportPdf([ex], b);
+      acts.append(b);
+      if (isDraft(question, r.answer)){                 // a drafted document: also as a document to review and sign
+        const d = document.createElement('button'); d.type = 'button'; d.className = 'act doc'; d.innerHTML = ICON_DOC + '<span data-i18n="pdf_doc"></span>';
+        d.querySelector('span').textContent = T[lang].pdf_doc; d.onclick = () => exportDoc(ex, d);
+        acts.prepend(d);
+      }
+      bot.append(acts);
+    }
+  }catch(err){ bot.textContent = '⚠ ' + err.message; }
+  thread.scrollTop = thread.scrollHeight;
+}
+
+/* ---------- source drawer (one click to the gazette page) ---------- */
+/* ---------- PDF viewer in the side panel (PDF.js + highlights) ----------
+   joradp.dz does not let a page read its PDFs (CORS), so they come through the API (PDF_PROXY), same-origin:
+   from the local copy of the issues, else downloaded once by the server. If that fails, the browser's
+   own PDF viewer shows the issue (no highlight). */
+const PDFJS_BASE = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+const PDF_PROXY = API + '/api/pdf?url=';
+const viaProxy = url => PDF_PROXY + encodeURIComponent(url);
+const V = { token: 0, url: '', doc: null, cites: [], active: null, zoom: 1, scale: 1, pages: [], obs: null };
+const docCache = new Map();
+let pdfjsP = null;
+
+function loadPdfjs(){
+  const ready = lib => { if (!lib.GlobalWorkerOptions.workerSrc) lib.GlobalWorkerOptions.workerSrc = PDFJS_BASE + 'pdf.worker.min.js'; return lib; };
+  if (window.pdfjsLib) return Promise.resolve(ready(window.pdfjsLib));
+  return pdfjsP || (pdfjsP = new Promise((res, rej) => {
+    const sc = document.createElement('script'); sc.src = PDFJS_BASE + 'pdf.min.js';
+    sc.onload = () => window.pdfjsLib ? res(ready(window.pdfjsLib)) : rej(new Error('pdfjs'));
+    sc.onerror = () => { pdfjsP = null; rej(new Error('pdfjs')); }; document.head.append(sc);
+  }));
+}
+async function fetchPdfBytes(url){
+  const r = await fetch(viaProxy(url), { credentials: 'omit' }); if (!r.ok) throw new Error('http ' + r.status);
+  const buf = await r.arrayBuffer();
+  if (String.fromCharCode(...new Uint8Array(buf.slice(0, 5))) !== '%PDF-') throw new Error('not a pdf');
+  return buf;
+}
+function getDoc(url){
+  if (!docCache.has(url)){
+    const p = (async () => {
+      const lib = await loadPdfjs(), data = await fetchPdfBytes(url);
+      const pdf = await lib.getDocument({ data }).promise, vp = (await pdf.getPage(1)).getViewport({ scale: 1 });
+      return { pdf, w: vp.width, h: vp.height, text: new Map() };
+    })();
+    p.catch(() => docCache.delete(url)); docCache.set(url, p);
+  }
+  return docCache.get(url);
+}
+
+/* --- finding the cited passage in a page's text layer --- */
+const AR = { 'أ':'ا','إ':'ا','آ':'ا','ٱ':'ا','ى':'ي','ة':'ه','ؤ':'و','ئ':'ي' };
+const norm = t => t.normalize('NFKC').replace(/[\u0640\u064B-\u065F\u0670\u200B-\u200F\u202A-\u202E\u2066-\u2069]/g, '')
+  .replace(/[٠-٩]/g, d => d.charCodeAt(0) - 1632).replace(/[۰-۹]/g, d => d.charCodeAt(0) - 1776)
+  .replace(/[أإآٱىةؤئ]/g, c => AR[c]).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
+const rev = t => [...t].reverse().join('');
+// PDF.js gives Arabic one glyph per item, and a ligature glyph with its letters reversed ('في' → 'يف',
+// 'لم' → 'مل'): h3 is the page text with every multi-letter Arabic item put back in order.
+const unlig = n => n.length > 1 && /^[\u0621-\u064A]+$/.test(n) ? rev(n) : n;
+async function pageText(n){
+  if (V.doc.text.has(n)) return V.doc.text.get(n);
+  const tc = await (await V.doc.pdf.getPage(n)).getTextContent();
+  const items = tc.items.filter(it => 'str' in it && it.str).map(it => ({ it, n: norm(it.str) })).filter(x => x.n);
+  let pos = 0; const starts = items.map(x => { const s0 = pos; pos += x.n.length; return s0; });
+  const P = { items, starts, h1: items.map(x => x.n).join(''), h2: items.map(x => rev(x.n)).join(''), h3: items.map(x => unlig(x.n)).join('') };
+  V.doc.text.set(n, P); return P;
+}
+function overlapping(P, a, b){ const out = []; P.items.forEach((x, i) => { if (P.starts[i] < b && P.starts[i] + x.n.length > a) out.push(i); }); return out; }
+function matchOnPage(P, quotes){
+  const hays = [P.h3, P.h1, P.h2];                             // same item lengths: one index for all three
+  for (const raw of quotes){                                  // 1) exact passage, normal or reversed extraction
+    const q = norm(raw); if (!q) continue;
+    for (const hay of hays) for (const nd of [q, rev(q)]){
+      const at = hay.indexOf(nd); if (at >= 0) return overlapping(P, at, at + nd.length);
+    }
+  }
+  const seg = matchSegments(P, hays, quotes.map(norm).join(''));   // 2) most of it, in 24-character pieces
+  if (seg) return seg;
+  const toks = [...new Set(quotes.join(' ').split(/[\s،,.;:()«»"'\-–]+/).map(norm).filter(t => t.length >= 3))];   // 3) fuzzy: densest cluster of the passage's words
+  if (toks.length < 3) return null;
+  const hit = P.items.map(x => toks.filter(t => x.n.includes(t) || x.n.includes(rev(t)) || (t.length >= 5 && (x.n.includes(t.slice(1)) || x.n.includes(rev(t).slice(1))))));
+  const W = Math.max(6, Math.ceil(toks.length * 1.3)); let best = null;
+  for (let i = 0; i < hit.length; i++){
+    const set = new Set(); let last = i;
+    for (let j = i; j < Math.min(hit.length, i + W); j++){ hit[j].forEach(t => set.add(t)); if (hit[j].length) last = j; if (set.size >= toks.length) break; }
+    if (!best || set.size > best.size) best = { size: set.size, from: i, to: last };
+  }
+  if (!best || best.size < Math.max(3, Math.ceil(toks.length * .5))) return null;
+  const out = []; for (let k = best.from; k <= best.to; k++) if (hit[k].length) out.push(k); return out;
+}
+// A passage cut by a column or page break, a footer or a few odd glyphs: its 24-character pieces found on the
+// page, in the largest cluster (pieces less than 400 characters apart); at least 40% of the pieces. Highlights
+// from the first piece found to the last.
+function matchSegments(P, hays, q){
+  const L = 24, segs = [];
+  for (let i = 0; i + L <= q.length; i += L) segs.push(q.slice(i, i + L));
+  if (q.length % L >= 8 && q.length > L) segs.push(q.slice(-L));
+  if (!segs.length) return null;
+  let best = null;
+  for (const hay of hays) for (const r of [false, true]){
+    const spans = segs.map(sg => { const nd = r ? rev(sg) : sg, at = hay.indexOf(nd); return at < 0 ? null : [at, at + L]; }).filter(Boolean).sort((a, b) => a[0] - b[0]);
+    let group = [], top = [];
+    for (const sp of spans){ if (group.length && sp[0] - group[group.length - 1][1] > 400) group = []; group.push(sp); if (group.length > top.length) top = group.slice(); }
+    if (!best || top.length > best.length) best = top;
+  }
+  if (best.length < Math.max(1, Math.ceil(segs.length * .4))) return null;
+  return overlapping(P, best[0][0], best[best.length - 1][1]);              // the whole span, gaps included
+}
+async function locate(ci, n){
+  ci._loc = ci._loc || {}; if (n in ci._loc) return ci._loc[n];
+  const q = [].concat(ci.highlight || ci.quote || []);
+  return ci._loc[n] = q.length ? matchOnPage(await pageText(n), q) : null;
+}
+
+/* --- rendering --- */
+const mul = (a, b) => [a[0]*b[0]+a[2]*b[1], a[1]*b[0]+a[3]*b[1], a[0]*b[2]+a[2]*b[3], a[1]*b[2]+a[3]*b[3], a[0]*b[4]+a[2]*b[5]+a[4], a[1]*b[4]+a[3]*b[5]+a[5]];
+function mountPages(){
+  const wrap = $('#pdfpages'), sc = $('#pdfscroll'); wrap.replaceChildren(); V.pages = []; if (V.obs) V.obs.disconnect();
+  V.scale = Math.max(.3, (sc.clientWidth - 26) / V.doc.w) * V.zoom; $('#zInfo').textContent = Math.round(V.zoom * 100) + '%';
+  V.obs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) renderPage(+e.target.dataset.n); }), { root: sc, rootMargin: '700px 0px' });
+  for (let n = 1; n <= V.doc.pdf.numPages; n++){
+    const d = document.createElement('div'); d.className = 'pg'; d.dataset.n = n; d.style.width = V.doc.w * V.scale + 'px'; d.style.height = V.doc.h * V.scale + 'px';
+    d.innerHTML = '<span class="pgn">' + n + '</span>'; wrap.append(d); V.pages[n] = { el: d }; V.obs.observe(d);
+  }
+  updatePg();
+}
+function renderPage(n){
+  const pg = V.pages[n]; if (!pg) return Promise.resolve(); if (pg.p) return pg.p;
+  const tok = V.token, scale = V.scale, stale = () => tok !== V.token || scale !== V.scale;
+  return pg.p = (async () => {
+    const page = await V.doc.pdf.getPage(n), vp = page.getViewport({ scale }); if (stale()) return;
+    pg.el.style.width = vp.width + 'px'; pg.el.style.height = vp.height + 'px';
+    const cv = document.createElement('canvas'), dpr = Math.min(2, devicePixelRatio || 1);
+    cv.width = Math.floor(vp.width * dpr); cv.height = Math.floor(vp.height * dpr); cv.style.width = vp.width + 'px'; cv.style.height = vp.height + 'px';
+    await page.render({ canvasContext: cv.getContext('2d'), canvas: cv, viewport: vp, transform: dpr !== 1 ? [dpr, 0, 0, dpr, 0, 0] : null }).promise;
+    if (stale()) return;
+    pg.el.querySelectorAll('canvas').forEach(c => c.remove()); pg.el.prepend(cv); pg.el.classList.add('ready'); await paintHighlights(n, vp);
+  })().catch(() => {});
+}
+async function repaint(n){ const page = await V.doc.pdf.getPage(n); await paintHighlights(n, page.getViewport({ scale: V.scale })); }
+async function paintHighlights(n, vp){
+  const pg = V.pages[n]; pg.el.querySelectorAll('.hl').forEach(e => e.remove());
+  const add = (x, y, w, h, ci) => { const d = document.createElement('div'); d.className = 'hl' + (ci === V.active ? ' on' : ''); d.style.cssText = 'left:' + x + 'px;top:' + y + 'px;width:' + w + 'px;height:' + h + 'px'; pg.el.append(d); };
+  for (const ci of V.cites){
+    if (ci.boxes && ci.boxes.some(b => b.page === n)){ ci.boxes.filter(b => b.page === n).forEach(b => add(b.x * vp.width, b.y * vp.height, b.w * vp.width, b.h * vp.height, ci)); continue; }
+    if (ci.page && ci.page !== n) continue;
+    const hits = await locate(ci, n); if (!hits) continue;
+    const P = await pageText(n);
+    hits.forEach(i => { const it = P.items[i].it, m = mul(vp.transform, it.transform), h = Math.hypot(m[2], m[3]), w = it.width * vp.scale;
+      add(m[4] - 2, m[5] - h * .92, w + 4, h * 1.18, ci); });
+  }
+}
+async function focusCite(ci){
+  const tok = V.token; V.active = ci;
+  document.querySelectorAll('.dtab').forEach(b => b.setAttribute('aria-pressed', b._ci === ci));
+  $('#s_text').textContent = ci.text + ' · ' + ci.article; $('#s_jo').textContent = [ci.jo, ci.page ? T[lang].s_pg + ' ' + ci.page : ''].filter(Boolean).join(' — ');
+  $('#s_open').href = ci.page_url + (ci.page ? '#page=' + ci.page : '');
+  if (ci.highlight || ci.quote){
+    if (!ci.page){                                                  // backend gave no page: find it
+      for (let n = 1; n <= V.doc.pdf.numPages; n++){ if (await locate(ci, n)){ ci.page = n; break; } if (tok !== V.token) return; }
+    } else if (!ci._checked){                                       // an article that starts at the foot of a page
+      ci._checked = true;                                           // may be mostly on the next one
+      if (!(await locate(ci, ci.page))) for (const m of [ci.page + 1, ci.page - 1]) if (m >= 1 && m <= V.doc.pdf.numPages && await locate(ci, m)){ ci.page = m; break; }
+      if (tok !== V.token) return;
+    }
+  }
+  const n = ci.page || 1;
+  await Promise.all(V.pages.map((p, i) => p && p.el.classList.contains('ready') && i !== n ? repaint(i) : null));   // the active passage changed
+  const sc = $('#pdfscroll'), el = V.pages[n].el; sc.scrollTo({ top: el.offsetTop - 12, behavior: 'auto' });
+  if (el.classList.contains('ready')) await repaint(n); else await renderPage(n);
+  if (tok !== V.token) return;
+  const on = el.querySelector('.hl.on'), note = $('#dnote');
+  if (on) sc.scrollTo({ top: Math.max(0, el.offsetTop + on.offsetTop - sc.clientHeight / 3), behavior: 'smooth' });
+  const hasHL = (ci.boxes && ci.boxes.length) || (await locate(ci, n));
+  note.hidden = !(ci.highlight || ci.quote || ci.boxes) || !!hasHL; if (!note.hidden) note.textContent = T[lang].pdf_noloc.replace('{n}', n);
+}
+function updatePg(){
+  const sc = $('#pdfscroll'); let cur = 1;
+  for (let n = 1; n < V.pages.length; n++){ if (V.pages[n].el.offsetTop - 12 <= sc.scrollTop + sc.clientHeight / 3) cur = n; else break; }
+  V.cur = cur; $('#pgInfo').textContent = cur + ' / ' + (V.doc ? V.doc.pdf.numPages : '–');
+}
+$('#pdfscroll').addEventListener('scroll', () => { if (V.doc && !V.raf) V.raf = requestAnimationFrame(() => { V.raf = 0; updatePg(); }); });
+const goPage = n => { n = Math.max(1, Math.min(V.doc.pdf.numPages, n)); $('#pdfscroll').scrollTo({ top: V.pages[n].el.offsetTop - 12, behavior: 'smooth' }); };
+$('#pgPrev').onclick = () => V.doc && goPage((V.cur || 1) - 1); $('#pgNext').onclick = () => V.doc && goPage((V.cur || 1) + 1);
+async function setZoom(z){ if (!V.doc) return; V.zoom = Math.max(.5, Math.min(3, z)); V.token++; mountPages(); if (V.active) focusCite(V.active); }
+$('#zIn').onclick = () => setZoom(V.zoom + .25); $('#zOut').onclick = () => setZoom(V.zoom - .25);
+
+function showFallback(ci, why){
+  $('#pdfload').hidden = true; $('#pdfpages').replaceChildren(); V.doc = null;
+  const f = $('#pdfframe'); f.hidden = false; f.src = viaProxy(ci.page_url) + (ci.page ? '#page=' + ci.page : '');
+  ['pgPrev', 'pgNext', 'zIn', 'zOut'].forEach(id => $('#' + id).disabled = true); $('#pgInfo').textContent = ci.page ? T[lang].s_pg + ' ' + ci.page : '–';
+  const note = $('#dnote'); note.hidden = false; note.textContent = why === 'err' ? T[lang].pdf_err : T[lang].pdf_cors;
+}
+async function openSource(ci, all){
+  const tok = ++V.token; all = (all && all.length ? all : [ci]).filter(c => c.page_url === ci.page_url);
+  V.cites = all; V.active = ci; V.url = ci.page_url; V.zoom = 1; V.doc = null;
+  document.body.classList.add('src'); $('#closeSrc').focus();
+  $('#s_text').textContent = ci.text + ' · ' + ci.article; $('#s_jo').textContent = ci.jo || '';
+  $('#s_open').href = ci.page_url + (ci.page ? '#page=' + ci.page : '');
+  $('#s_copy').onclick = async () => {
+    const txt = [ci.text + ', ' + ci.article, (ci.jo || '') + (ci.page ? ' — p. ' + ci.page : ''), ci.page_url].filter(Boolean).join('\n');
+    try{ await navigator.clipboard.writeText(txt); $('#s_copy').classList.add('ok'); setTimeout(() => $('#s_copy').classList.remove('ok'), 1400); }catch(e){}
+  };
+  $('#dtabs').replaceChildren(...(all.length > 1 ? all.map(c => { const b = document.createElement('button'); b.type = 'button'; b.className = 'dtab'; b._ci = c; b.textContent = c.article;
+    b.setAttribute('aria-pressed', c === ci); b.onclick = () => focusCite(c); return b; }) : []));
+  $('#dnote').hidden = true; $('#pdfframe').hidden = true; $('#pdfframe').removeAttribute('src');
+  ['pgPrev', 'pgNext', 'zIn', 'zOut'].forEach(id => $('#' + id).disabled = false); $('#pgInfo').textContent = '–'; $('#zInfo').textContent = '100%';
+  $('#pdfpages').replaceChildren(); $('#pdfload').hidden = false; $('#pdfloadTxt').textContent = T[lang].pdf_loading;
+  try{
+    V.doc = await getDoc(ci.page_url); if (tok !== V.token) return;
+    $('#pdfload').hidden = true; mountPages(); await focusCite(ci);
+  }catch(e){ if (tok === V.token) showFallback(ci, /pdfjs/.test(e.message) ? 'cors' : 'err'); }
+}
+function closeSrc(){ document.body.classList.remove('src'); V.token++; const f = $('#pdfframe'); f.removeAttribute('src'); f.hidden = true; }
+$('#closeSrc').onclick = closeSrc; $('#scrim').onclick = closeSrc;
+addEventListener('keydown', e => { if (e.key === 'Escape'){ closeSrc(); if (ti >= 0) endTour(); } });
+
+
+/* ---------- account, onboarding, greeting ---------- */
+const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
+const INT_ICONS = {
+  rights:'<path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
+  check:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 14l2 2 4-4"/>',
+  draft:'<path d="M4 20l4-1 11-11a2.1 2.1 0 0 0-3-3L5 16z"/><path d="M14 7l3 3"/>',
+  research:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/>',
+  learn:'<path d="M3 5.5C5 4.5 8.5 4.5 12 6.5c3.5-2 7-2 9-1V19c-2-1-5.5-1-9 1-3.5-2-7-2-9-1z"/><path d="M12 6.5V20"/>'
+};
+const DOM_ICONS = {
+  work:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 13h18"/>',
+  business:'<path d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16M14 10h5a1 1 0 0 1 1 1v10M2 21h20M8 8h2M8 12h2M8 16h2"/>',
+  family:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 3-6 6.5-6s6.5 2.4 6.5 6M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.3c2.2.6 3.5 2.6 3.5 5.7"/>',
+  property:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+  admin:'<path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/>',
+  criminal:'<path d="M14 4l6 6-3 3-6-6z"/><path d="M12 9l-8 8 3 3 8-8"/><path d="M13 21h8"/>',
+  other:'<g fill="currentColor" stroke="none"><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/></g>'
+};
+const BG_ICONS = {
+  pro:'<path d="M3 8h18v12H3zM9 8V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3M3 13h18"/>',
+  student:'<path d="M2 9l10-5 10 5-10 5-10-5z"/><path d="M6 11.5V16c0 1.5 3 3 6 3s6-1.5 6-3v-4.5"/>',
+  business:'<path d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16M14 10h5a1 1 0 0 1 1 1v10M2 21h20M8 8h2M8 12h2M8 16h2"/>',
+  citizen:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'
+};
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} },
+  del(k){ try{ localStorage.removeItem(k); }catch(e){} }
+};
+let user = token.get() ? store.get('mizan-user', null) : null;   // { username, role, profile|null }, refreshed from /api/me
+let authMode = 'login', editing = false, ob = { step: 0, bg: null, intents: new Set(), domains: new Set() };
+const touchOnly = !matchMedia('(hover:hover)').matches;
+
+// the name the user gave; before that, the username without an e-mail domain
+const shownName = () => (user && (user.name || user.username.split('@')[0])) || '';
+function greet(){
+  const em = $('#hello'); em.textContent = T[lang].hi;
+  if (user){ em.append(T[lang].hi_comma); const b = document.createElement('bdi'); b.textContent = shownName(); em.append(b); }
+}
+function renderUser(){
+  if (!user) return;
+  $('#userBtn').textContent = (shownName().trim()[0] || '?').toUpperCase();
+  $('#userBtn').setAttribute('aria-label', shownName()); $('#menuName').textContent = shownName();
+  $('#menuRole').textContent = (user.role && T[lang].role[user.role]) || '';
+  $('#adminLink').hidden = $('#adminBtn').hidden = !user.admin;
+}
+function route(force){
+  const view = force || (!user ? 'auth' : !user.profile ? 'onb' : null);
+  document.body.classList.toggle('gated', !!view); document.body.classList.toggle('authed', !!user); document.body.classList.toggle('auth-view', view === 'auth'); document.body.classList.toggle('onb-view', view === 'onb');
+  $('#main').inert = !!view; $('#authCard').hidden = view !== 'auth'; $('#onbCard').hidden = view !== 'onb';
+  if (view === 'auth'){ renderAuth(); if (!touchOnly) setTimeout(() => $('#f_user').focus(), 60); }
+  if (view === 'onb'){ const p = (user && user.profile) || {}; ob = { step: 0, name: (user && user.name) || '', bg: p.background || null, intents: new Set(p.intents || []), domains: new Set(p.domains || []) }; renderOnb(); }
+  greet(); renderUser();
+  if (!view){
+    let seen = false; try{ seen = localStorage.getItem('mizan-tour') === '1'; }catch(e){}
+    if (!seen) (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(() => { if (!document.body.classList.contains('gated')) openTour(); }, 500));
+    else if (!touchOnly) input.focus();
+  }
+}
+
+/* --- login / sign-up --- */
+function renderAuth(){
+  const t = T[lang], up = authMode === 'signup';
+  $('#aTitle').textContent = up ? t.a_t_up : t.a_t_in; $('#aSub').textContent = up ? t.a_s_up : t.a_s_in;
+  $('#authBtn').textContent = up ? t.btn_up : t.btn_in;
+  $('#swQ').textContent = up ? t.sw_q_up : t.sw_q_in; $('#swBtn').textContent = up ? t.sw_up : t.sw_in;
+  $('#f_pass').autocomplete = up ? 'new-password' : 'current-password';
+  const shown = $('#f_pass').type === 'text'; $('#eye').setAttribute('aria-label', shown ? t.hide : t.show);
+}
+$('#swBtn').onclick = () => { authMode = authMode === 'login' ? 'signup' : 'login'; $('#gerr').textContent = ''; renderAuth(); };
+$('#eye').onclick = () => { const f = $('#f_pass'); f.type = f.type === 'password' ? 'text' : 'password'; renderAuth(); };
+function finishLogin(u){
+  user = { username: u.username, name: u.name, provider: u.provider, role: u.role, profile: u.profile, admin: !!u.admin };
+  store.set('mizan-user', user); route(); loadTrends(true);
+}
+async function doAuth(){
+  const t = T[lang], username = $('#f_user').value.trim(), password = $('#f_pass').value;
+  const err = $('#gerr'); err.textContent = '';
+  if (username.length < 3){ err.textContent = t.err_user; $('#f_user').focus(); return; }
+  if (password.length < 6){ err.textContent = t.err_pass; $('#f_pass').focus(); return; }
+  const btn = $('#authBtn'); btn.disabled = true; btn.classList.add('loading');
+  try{ await finishLogin(await authenticate({ mode: authMode, username, password })); $('#f_pass').value = ''; }
+  catch(e){ err.textContent = e.status === 401 ? t.err_wrong : e.status === 409 ? t.err_taken : e.status === 0 ? t.err_net : t.err_fail; }
+  btn.disabled = false; btn.classList.remove('loading');
+}
+$('#authBtn').onclick = doAuth;
+['#f_user', '#f_pass'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') doAuth(); }));
+
+/* --- onboarding questions --- */
+function renderOnb(){
+  const t = T[lang], n = ob.step, host = $('#onbBody');
+  // steps: 0 name, 1 background (role), 2 goals, 3 domains
+  $('#onbProg').replaceChildren(...[0, 1, 2, 3].map(i => { const e = document.createElement('i'); if (i <= n) e.className = 'on'; return e; }));
+  $('#onbStep').textContent = t.o_step.replace('{n}', n + 1).replace('{t}', 4);
+  $('#onbTitle').textContent = n ? t['o_t' + n] : t.o_tn; $('#onbSub').textContent = n ? t['o_s' + n] : t.o_sn;
+  const sync = () => { $('#onbNext').disabled = n === 0 ? !ob.name.trim() : n === 1 ? !ob.bg : n === 2 ? !ob.intents.size : false; };
+  const opt = (id, title, sub, icon, on, click) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'opt'; b.setAttribute('aria-pressed', on);
+    b.innerHTML = (icon ? '<span class="oi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + icon + '</svg></span>' : '') + '<span class="ot"><b></b>' + (sub ? '<small></small>' : '') + '</span><span class="tick">' + CHECK + '</span>';
+    b.querySelector('b').textContent = title; if (sub) b.querySelector('small').textContent = sub;
+    b.onclick = () => { click(b); sync(); }; return b;
+  };
+  const grid = document.createElement('div');
+  if (n === 0){
+    grid.className = 'field onb-name';
+    grid.innerHTML = '<label for="f_name"></label><input id="f_name" maxlength="40" autocomplete="given-name" dir="auto">';
+    grid.querySelector('label').textContent = t.f_name;
+    const f = grid.querySelector('input'); f.value = ob.name;
+    f.oninput = () => { ob.name = f.value; sync(); };
+    f.onkeydown = e => { if (e.key === 'Enter' && ob.name.trim()) $('#onbNext').click(); };
+    if (!touchOnly) setTimeout(() => f.focus(), 60);
+  } else if (n === 1){
+    grid.className = 'cards big';
+    grid.append(...t.bg.map(([id, ti, su]) => opt(id, ti, su, BG_ICONS[id], ob.bg === id, () => { ob.bg = id; [...grid.children].forEach(c => c.setAttribute('aria-pressed', 'false')); grid.children[t.bg.findIndex(x => x[0] === id)].setAttribute('aria-pressed', 'true'); })));
+  } else if (n === 2){
+    grid.className = 'cards c5';
+    grid.append(...t.intents.map(([id, ti]) => opt(id, ti, '', INT_ICONS[id], ob.intents.has(id), b => { ob.intents.has(id) ? ob.intents.delete(id) : ob.intents.add(id); b.setAttribute('aria-pressed', ob.intents.has(id)); })));
+  } else {
+    grid.className = 'cards';
+    grid.append(...t.domains.map(([id, ti]) => opt(id, ti, '', DOM_ICONS[id], ob.domains.has(id), b => { ob.domains.has(id) ? ob.domains.delete(id) : ob.domains.add(id); b.setAttribute('aria-pressed', ob.domains.has(id)); })));
+  }
+  host.replaceChildren(grid); sync();
+  $('#onbBack').textContent = '← ' + t.o_back; $('#onbBack').style.display = n ? '' : 'none';
+  $('#onbSkip').textContent = editing ? t.o_cancel : t.o_skip; $('#onbNext').textContent = n === 3 ? t.o_done : t.o_next;
+}
+async function finishOnb(save){
+  if (!save && editing && user.profile){ editing = false; route(); return; }      // cancel: nothing changes
+  const name = ob.name.trim() || null;                                          // kept even when the rest is skipped
+  const profile = save ? { name, background: ob.bg, intents: [...ob.intents], domains: [...ob.domains] } : { name };
+  try{ const u = await saveProfile(profile); user.name = u.name; user.role = u.role; user.profile = u.profile; }
+  catch(e){ if (!user) return; user.profile = profile; }                         // offline: kept for this session
+  store.set('mizan-user', user); editing = false; route();
+}
+$('#onbNext').onclick = () => { if (ob.step < 3){ ob.step++; renderOnb(); } else finishOnb(true); };
+$('#onbBack').onclick = () => { if (ob.step){ ob.step--; renderOnb(); } };
+$('#onbSkip').onclick = () => finishOnb(false);
+
+/* --- user menu --- */
+const menu = $('#userMenu');
+const closeMenu = () => { menu.classList.remove('on'); $('#userBtn').setAttribute('aria-expanded', 'false'); };
+$('#userBtn').onclick = e => { e.stopPropagation(); const on = menu.classList.toggle('on'); $('#userBtn').setAttribute('aria-expanded', on); };
+addEventListener('click', e => { if (!menu.contains(e.target)) closeMenu(); });
+addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
+$('#editProfile').onclick = () => { closeMenu(); editing = true; route('onb'); };
+function signOut(){
+  closeMenu(); token.del(); store.del('mizan-user'); user = null; authMode = 'login'; turns = []; exchanges = []; $('#exportChat').hidden = true; $('#adminBtn').hidden = true; $('#trends').hidden = true; trendsLang = null;
+  thread.replaceChildren(); document.body.classList.remove('chatting'); $('#main').classList.remove('chatting');
+  files = []; renderFiles(); input.value = ''; input.style.height = 'auto'; refresh(); route();
+}
+$('#logout').onclick = signOut;
+$('#googleBtn').onclick = googleSignIn;
+api('/api/auth/providers').then(p => { $('#googleBtn').hidden = $('#googleOr').hidden = !p.google; }).catch(() => {});
+{ // back from Google: the token (or an error) is in the URL fragment, never sent to a server
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (h.has('google_token') || h.has('google_error')) history.replaceState(null, '', location.pathname + location.search);
+  if (h.has('google_token')){ token.set(h.get('google_token')); api('/api/me').then(finishLogin).catch(() => { $('#gerr').textContent = T[lang].err_google; }); }
+  else if (h.has('google_error') && h.get('google_error') !== 'cancelled') $('#gerr').textContent = T[lang].err_google;
+}
+if (token.get()) api('/api/me').then(u => { if (user) finishLogin(u); }).catch(() => {});
+
+/* ---------- trends: the domains asked about the most, with AI starter questions ---------- */
+let trendsLang = null, trendsAt = 0;
+async function loadTrends(force){
+  if (!user || (!force && trendsLang === lang && Date.now() - trendsAt < 300000)) return;
+  trendsLang = lang; trendsAt = Date.now();
+  let t; try{ t = await api('/api/trends?lang=' + lang); }catch(e){ return; }
+  const box = $('#trends'), grid = $('#tgrid');
+  if (!t.domains || !t.domains.length){ box.hidden = true; return; }
+  const L = T[lang];
+  $('#trendsSub').textContent = L.trends_sub;
+  grid.replaceChildren(...t.domains.map((d, i) => {
+    const c = document.createElement('article'); c.className = 'tcard'; c.style.animationDelay = (i * 80) + 'ms';
+    const top = document.createElement('div'); top.className = 'top';
+    const name = document.createElement('b'); name.textContent = d.label;
+    const n = document.createElement('span'); n.className = 'n'; n.textContent = d.n + ' ' + L.trends_q;
+    if (d.trend > 0.5){ const up = document.createElement('span'); up.className = 'up'; up.textContent = ' ▲'; up.title = '+' + Math.round(d.trend * 100) + ' %'; n.append(up); }
+    top.append(name, n);
+    const bar = document.createElement('div'); bar.className = 'bar'; const bi = document.createElement('i'); bi.style.width = Math.max(6, Math.round(d.share * 100)) + '%'; bar.append(bi);
+    c.append(top, bar);
+    if (d.ai && d.summary){ const tag = document.createElement('span'); tag.className = 'ai'; tag.textContent = L.trends_ai;
+      const sum = document.createElement('p'); sum.className = 'sum'; sum.textContent = d.summary; c.append(tag, sum); }
+    (d.questions || []).forEach(q => { const b = document.createElement('button'); b.type = 'button'; b.className = 'q'; b.textContent = q; b.dir = 'auto';
+      b.onclick = () => { input.value = q; input.dispatchEvent(new Event('input')); submit(); }; c.append(b); });
+    return c;
+  }));
+  box.hidden = false;
+}
+
+/* ---------- tone picker: remembered on this device ---------- */
+$('#tone').value = store.get('mizan-tone', 'auto') || 'auto';
+$('#tone').onchange = e => store.set('mizan-tone', e.target.value);
+
+/* ---------- starter chips ---------- */
+function renderChips(){
+  $('#chips').replaceChildren(...T[lang].chips.map((q, i) => {
+    const b = document.createElement('button'); b.className = 'chip'; b.setAttribute('role', 'listitem');
+    b.style.animationDelay = (i * 70) + 'ms'; b.textContent = q;
+    b.onclick = () => { input.value = q; input.dispatchEvent(new Event('input')); submit(); };
+    return b;
+  }));
+}
+
+/* ---------- onboarding tour ---------- */
+const STEPS = ['.seg', '#plus', '#mic', '#composer'];
+const tour = $('#tour'), spot = $('#spot'), tip = $('#tip');
+let ti = -1;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+function renderTour(){
+  if (ti < 0) return;
+  const t = T[lang], last = ti === STEPS.length - 1;
+  $('#tCount').textContent = (ti + 1) + ' / ' + STEPS.length;
+  $('#tTitle').textContent = t.tour[ti][0]; $('#tBody').textContent = t.tour[ti][1];
+  $('#tNext').textContent = last ? t.done : t.next; $('#tSkip').textContent = t.skip; $('#tSkip').hidden = last;
+  $('#tDots').replaceChildren(...STEPS.map((_, i) => { const d = document.createElement('i'); if (i === ti) d.className = 'on'; return d; }));
+  const r = $(STEPS[ti]).getBoundingClientRect(), pad = 6, gap = 14;
+  spot.style.cssText = 'left:' + (r.left - pad) + 'px;top:' + (r.top - pad) + 'px;width:' + (r.width + pad * 2) + 'px;height:' + (r.height + pad * 2) + 'px';
+  const tw = tip.offsetWidth, th = tip.offsetHeight, below = r.bottom + pad + gap + th < innerHeight - 8;
+  const left = clamp(r.left + r.width / 2 - tw / 2, 12, innerWidth - tw - 12);
+  tip.className = 'tip ' + (below ? 'below' : 'above');
+  tip.style.left = left + 'px';
+  tip.style.top = (below ? r.bottom + pad + gap : Math.max(8, r.top - pad - gap - th)) + 'px';
+  tip.style.setProperty('--ax', clamp(r.left + r.width / 2 - left - 6, 18, tw - 30) + 'px');
+}
+function openTour(){
+  ti = 0; tour.classList.remove('ready'); tour.classList.add('on'); renderTour();
+  requestAnimationFrame(() => requestAnimationFrame(() => tour.classList.add('ready')));
+  $('#tNext').focus();
+}
+function endTour(){
+  ti = -1; tour.classList.remove('on', 'ready');
+  try{ localStorage.setItem('mizan-tour', '1'); }catch(e){}
+  if (matchMedia('(hover:hover)').matches) input.focus();
+}
+$('#tNext').onclick = () => { if (ti >= STEPS.length - 1) endTour(); else { ti++; renderTour(); } };
+$('#tSkip').onclick = endTour;
+$('#help').onclick = openTour;
+addEventListener('resize', renderTour);
+
+setLang('fr'); route();
+requestAnimationFrame(() => { moveThumb(); langReady = true; requestAnimationFrame(() => $('.seg').classList.add('ready')); });
+</script>
+</body>
+</html>

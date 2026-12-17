@@ -1,0 +1,17 @@
+# Retrieval layer for the Journal Officiel collection. Tested with Python 3.12.
+#
+# 1) torch first, in the build that matches the machine (see https://pytorch.org/get-started/locally/):
+#      NVIDIA GPU, Windows or Linux:  pip install torch --index-url https://download.pytorch.org/whl/cu132
+#      no NVIDIA GPU (CPU only):      pip install torch --index-url https://download.pytorch.org/whl/cpu
+#    On Windows a plain "pip install torch" gives the CPU build, even on a GPU machine.
+# 2) the rest:                        pip install -r requirements.txt
+# 3) check that the GPU is seen:      python -c "import torch; print(torch.cuda.is_available())"
+#    True  = the index build runs on the GPU (jo_index picks it up by itself).
+#    False = no NVIDIA GPU or a CPU build of torch: everything still works, the build is just slow.
+#
+# The pins below are the versions this was tested with; relax them if your Python has no wheel for one.
+torch>=2.6                      # tested: 2.15.0
+sentence-transformers==6.3.0    # loads both embedding models
+numpy==2.5.5
+scipy==1.18.1                   # the BM25 keyword index is a scipy sparse matrix
+pymupdf==2.2                    # only to chunk PDFs: ingest_document() and jo_chunker.py

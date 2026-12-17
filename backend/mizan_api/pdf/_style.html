@@ -1,0 +1,73 @@
+/* ---------- fonts ---------- */
+@font-face{font-family:"Serif";src:url(fonts/source-serif-4-latin-400-normal.woff);font-weight:400}
+@font-face{font-family:"Serif";src:url(fonts/source-serif-4-latin-ext-400-normal.woff);font-weight:400}
+@font-face{font-family:"Serif";src:url(fonts/source-serif-4-latin-400-italic.woff);font-weight:400;font-style:italic}
+@font-face{font-family:"Serif";src:url(fonts/source-serif-4-latin-ext-400-italic.woff);font-weight:400;font-style:italic}
+@font-face{font-family:"Serif";src:url(fonts/source-serif-4-latin-600-normal.woff);font-weight:600}
+@font-face{font-family:"Serif";src:url(fonts/source-serif-4-latin-700-normal.woff);font-weight:700}
+@font-face{font-family:"Serif";src:url(fonts/source-serif-4-latin-ext-700-normal.woff);font-weight:700}
+@font-face{font-family:"Naskh";src:url(fonts/noto-naskh-arabic-arabic-400-normal.woff);font-weight:400}
+@font-face{font-family:"Naskh";src:url(fonts/noto-naskh-arabic-arabic-700-normal.woff);font-weight:700}
+
+/* ---------- page frame: header + footer on every page ---------- */
+@page{
+  size:A4; margin:30mm 20mm 24mm;
+  @top-left{content:element(runhead); width:100%; vertical-align:bottom; padding-bottom:5mm}
+  @bottom-left{content:element(runfoot); width:100%; vertical-align:top; padding-top:5mm}
+}
+.runhead{position:running(runhead); display:flex; align-items:center; justify-content:space-between; border-bottom:.5pt solid #000; padding-bottom:3mm; direction:ltr}
+.runhead .brand{display:flex; align-items:center; gap:2.5mm}
+.runhead img{height:7.5mm}
+.runhead b{font:600 13pt "Serif"; letter-spacing:.2pt}
+.runhead .doc{font:7.5pt/1.45 "Inter",sans-serif; color:#555; text-align:right}
+
+.runfoot{position:running(runfoot); display:flex; justify-content:space-between; border-top:.5pt solid #000; padding-top:2.5mm; font:7.5pt "Inter",sans-serif; color:#555; direction:ltr}
+.runfoot .pg::after{content:"{{ L.page|css }} " counter(page) " / " counter(pages)}
+
+/* ---------- base ---------- */
+html{font:10.5pt/1.55 "Serif","Naskh",serif; color:#111}
+body{margin:0}
+strong,b{font-weight:700; color:#000}
+.ar,[dir=rtl]{font-family:"Naskh","Serif",serif; font-size:11pt; line-height:1.8}
+.label{font:600 7pt "Inter",sans-serif; letter-spacing:.9pt; text-transform:uppercase; color:#555}
+
+/* ---------- title block ---------- */
+h1{font:600 21pt/1.2 "Serif"; margin:2mm 0 1.5mm; letter-spacing:-.2pt}
+.lede{color:#444; margin:0 0 7mm; font-size:10pt}
+.meta{width:100%; border-collapse:collapse; margin:0 0 9mm; font-size:9.5pt}
+.meta td{padding:2mm 0; border-bottom:.4pt solid #bbb; vertical-align:top}
+.meta td.k{width:38mm; font:600 7pt "Inter",sans-serif; letter-spacing:.9pt; text-transform:uppercase; color:#555; padding-top:2.6mm}
+.meta tr:first-child td{border-top:.8pt solid #000}
+
+/* ---------- exchanges ---------- */
+.ex{margin:0 0 9mm}
+.ex + .ex{margin-top:11mm}
+.exhead{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:2.5mm}
+.q{font-weight:600; font-size:11.5pt; line-height:1.5; margin:0 0 4.5mm; padding-inline-start:4mm; border-inline-start:1.5pt solid #000; page-break-after:avoid}
+.lead{break-inside:avoid; break-after:avoid}
+.answer p:first-child{orphans:3}
+.q.ar{font-weight:700; font-size:12.5pt}
+.answer p{margin:0 0 3mm; text-align:justify; hyphens:auto}
+.answer.ar p{text-align:right}
+.answer h4{font:600 11pt/1.4 "Serif","Naskh",serif; margin:4mm 0 1.5mm; page-break-after:avoid}
+.answer h4:first-child{margin-top:0}
+.answer ul,.answer ol{margin:0 0 3mm; padding-inline-start:6mm}
+.answer li{margin:0 0 1.2mm}
+.answer sup.cn{font:600 6.5pt "Inter",sans-serif; color:#555; margin-inline-start:.6mm; vertical-align:super; line-height:0}
+
+.sources{margin-top:4.5mm; page-break-inside:auto}
+.sources .label{display:block; margin-bottom:2mm}
+.src{display:flex; gap:3mm; margin:0 0 3mm; page-break-inside:avoid}
+.src .n{flex:none; width:5mm; font:600 8.5pt "Inter",sans-serif; padding-top:.6mm}
+.src .body{flex:1}
+.src .ref{font-weight:700}
+.src .jo{font-size:9pt; color:#444}
+.src .jo strong{color:#111}
+.src .x{font-style:italic; font-size:9.3pt; color:#333; margin-top:1mm}
+.src.ar .x{font-style:normal}
+
+/* ---------- closing notice ---------- */
+.notice{margin-top:10mm; padding-top:4mm; border-top:.8pt solid #000; font-size:8.5pt; color:#444; line-height:1.5; page-break-inside:avoid}
+.notice p{margin:0 0 1.5mm}
+del.chg{color:#9B1C1C;background:#FBE4E1;text-decoration:line-through;padding:0 .6mm}
+ins.chg{color:#14532D;background:#DDF3E4;text-decoration:none;font-weight:600;padding:0 .6mm}

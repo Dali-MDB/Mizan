@@ -1,0 +1,23 @@
+# Generated data: hundreds of MB per file (GitHub rejects files over 100 MB). Share it outside git.
+out/*
+!out/index_config.json
+ingested/
+__pycache__/
+
+# Python virtual environments
+venv/
+.venv/
+env/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# IDE
+.vscode/
+.idea/
+# Other chunking outputs (a re-chunk kept beside out/, e.g. out_rechunk/) and the PDFs to chunk: same size limits
+out_*/
+out-*/
+input_french/
+input_arabic/

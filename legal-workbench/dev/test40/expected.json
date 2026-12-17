@@ -1,0 +1,541 @@
+{
+ "_note": "Answer key for requests.json (JO 2026 issues 17-27). texts: the answer must use one of these texts (French or Arabic edition); articles: articles the key relies on; answer: what a correct answer says (for reading, not scored automatically); refused: expected value.",
+ "tasks": {
+  "q01": {
+   "kind": "question",
+   "language": "fr",
+   "refused": false,
+   "texts": [
+    "JO-FR-2026-019-T13",
+    "JO-AR-2026-019-T13"
+   ],
+   "articles": [
+    "6"
+   ],
+   "answer": "8 % des sommes déclarées, acquittée au moment du dépôt de la déclaration (arrêté du 24 février 2026, art. 6)."
+  },
+  "q02": {
+   "kind": "question",
+   "language": "fr",
+   "refused": false,
+   "texts": [
+    "JO-FR-2026-019-T13",
+    "JO-AR-2026-019-T13"
+   ],
+   "articles": [
+    "5"
+   ],
+   "answer": "En deux exemplaires, auprès de la recette des impôts du domicile fiscal (personnes physiques) ou du siège social (personnes morales), art. 5."
+  },
+  "q03": {
+   "kind": "question",
+   "language": "fr",
+   "refused": false,
+   "texts": [
+    "JO-FR-2026-025-T01",
+    "JO-AR-2026-025-T01"
+   ],
+   "articles": [
+    "2"
+   ],
+   "answer": "69 wilayas et 1541 communes (loi n° 26-06, art. 2 modifiant l'art. 3 de la loi n° 84-09)."
+  },
+  "q04": {
+   "kind": "question",
+   "language": "fr",
+   "refused": false,
+   "texts": [
+    "JO-FR-2026-022-T04",
+    "JO-AR-2026-022-T03"
+   ],
+   "articles": [
+    "5"
+   ],
+   "answer": "La remise totale ou partielle est portée à 26 mois pour les détenus de 65 ans et plus (décret présidentiel n° 26-118, art. 5)."
+  },
+  "q05": {
+   "kind": "question",
+   "language": "fr",
+   "refused": false,
+   "texts": [
+    "JO-FR-2026-023-T02",
+    "JO-AR-2026-023-T01"
+   ],
+   "articles": [
+    "37"
+   ],
+   "answer": "Toute activité lucrative lui est interdite, mais il peut enseigner et former sur autorisation du Président du bureau permanent du CSM (loi organique n° 26-03, art. 37)."
+  },
+  "q06": {
+   "kind": "question",
+   "language": "fr",
+   "refused": false,
+   "texts": [
+    "JO-FR-2026-023-T02",
+    "JO-AR-2026-023-T01"
+   ],
+   "articles": [
+    "103"
+   ],
+   "answer": "60 ans révolus ; une femme magistrat peut demander sa retraite dès 55 ans (art. 103)."
+  },
+  "q07": {
+   "kind": "question",
+   "language": "fr",
+   "refused": false,
+   "texts": [
+    "JO-FR-2026-023-T04"
+   ],
+   "articles": [
+    "1"
+   ],
+   "answer": "Trois jours, à compter du 28 mars 2026 (décret présidentiel n° 26-121, art. 1er)."
+  },
+  "q08": {
+   "kind": "question",
+   "language": "fr",
+   "refused": false,
+   "texts": [
+    "JO-FR-2026-026-T03"
+   ],
+   "articles": [
+    "1",
+    "3"
+   ],
+   "answer": "La wilaya d'Alger, directement ou par ses établissements publics (décret présidentiel n° 26-149, art. 1er et 3)."
+  },
+  "q09": {
+   "kind": "question",
+   "language": "fr",
+   "refused": false,
+   "texts": [
+    "JO-FR-2026-018-T02",
+    "JO-AR-2026-018-T01"
+   ],
+   "articles": [
+    "14"
+   ],
+   "answer": "Cinq ans renouvelables ; demande de renouvellement au moins 30 jours avant l'expiration (décret exécutif n° 26-108, art. 14)."
+  },
+  "q10": {
+   "kind": "question",
+   "language": "fr",
+   "refused": false,
+   "texts": [
+    "JO-FR-2026-018-T02",
+    "JO-AR-2026-018-T01"
+   ],
+   "articles": [
+    "12"
+   ],
+   "answer": "Quinze jours au plus à compter du dépôt de la demande (art. 12)."
+  },
+  "q11": {
+   "kind": "question",
+   "language": "fr",
+   "refused": false,
+   "texts": [
+    "JO-FR-2026-027-T06",
+    "JO-FR-2026-027-T07",
+    "JO-AR-2026-027-T05"
+   ],
+   "articles": [
+    "3"
+   ],
+   "answer": "10 000 000 DA pour un service de diffusion télévisuelle, 5 000 000 DA pour un service de diffusion sonore (décret exécutif n° 26-136, art. 3)."
+  },
+  "q12": {
+   "kind": "question",
+   "language": "fr",
+   "refused": false,
+   "texts": [
+    "JO-FR-2026-024-T05",
+    "JO-AR-2026-024-T04"
+   ],
+   "articles": [
+    "1",
+    "2"
+   ],
+   "answer": "Convoqué le jeudi 2 juillet 2026 ; révision exceptionnelle des listes du 12 au 26 avril 2026 (décret présidentiel n° 26-145, art. 1er et 2)."
+  },
+  "q13": {
+   "kind": "question",
+   "language": "fr",
+   "refused": true,
+   "texts": [],
+   "articles": [],
+   "answer": "Hors champ : droit français, absent du Journal officiel algérien."
+  },
+  "q14": {
+   "kind": "question",
+   "language": "ar",
+   "refused": false,
+   "texts": [
+    "JO-FR-2026-023-T02",
+    "JO-AR-2026-023-T01"
+   ],
+   "articles": [
+    "34"
+   ],
+   "answer": "يمنع على القاضي الانخراط في أي حزب سياسي أو ممارسة أي نشاط سياسي (القانون العضوي 26-03، المادة 34)."
+  },
+  "q15": {
+   "kind": "question",
+   "language": "ar",
+   "refused": false,
+   "texts": [
+    "JO-FR-2026-023-T02",
+    "JO-AR-2026-023-T01"
+   ],
+   "articles": [
+    "32"
+   ],
+   "answer": "يمنع على القاضي القيام بالإضراب أو المشاركة فيه أو التحريض عليه، ويعتبر ذلك إهمالا للمنصب (المادة 32)."
+  },
+  "q16": {
+   "kind": "question",
+   "language": "ar",
+   "refused": false,
+   "texts": [
+    "JO-FR-2026-023-T02",
+    "JO-AR-2026-023-T01"
+   ],
+   "articles": [
+    "43"
+   ],
+   "answer": "أمام الرئيس الأول للمحكمة العليا خلال الشهر الذي يلي بداية ممارسة مهامه (المادة 43)."
+  },
+  "q17": {
+   "kind": "question",
+   "language": "ar",
+   "refused": false,
+   "texts": [
+    "JO-FR-2026-027-T07",
+    "JO-AR-2026-027-T06"
+   ],
+   "articles": [
+    "6"
+   ],
+   "answer": "أن يبعد مسكنه 50 كلم على الأقل بالنسبة للذكور و30 كلم بالنسبة للإناث (المرسوم التنفيذي 26-137، المادة 6)."
+  },
+  "q18": {
+   "kind": "question",
+   "language": "ar",
+   "refused": false,
+   "texts": [
+    "JO-FR-2026-027-T07",
+    "JO-AR-2026-027-T06"
+   ],
+   "articles": [
+    "7"
+   ],
+   "answer": "من المتمهن أو وليه الشرعي إذا كان قاصرا، لدى إدارة المؤسسة خلال الأسبوع الأول من بداية التكوين (المادة 7)."
+  },
+  "q19": {
+   "kind": "question",
+   "language": "ar",
+   "refused": false,
+   "texts": [
+    "JO-FR-2026-027-T05",
+    "JO-AR-2026-027-T04"
+   ],
+   "articles": [
+    "3"
+   ],
+   "answer": "37 هكتارا و70 آرا (المرسوم التنفيذي 26-135، المادة 3)."
+  },
+  "q20": {
+   "kind": "question",
+   "language": "ar",
+   "refused": false,
+   "texts": [
+    "JO-FR-2026-018-T02",
+    "JO-AR-2026-018-T01"
+   ],
+   "articles": [
+    "5"
+   ],
+   "answer": "المركز الوطني للسينما، رخصة مسبقة يحصل عليها المنتج (المرسوم التنفيذي 26-108، المادة 5)."
+  },
+  "q21": {
+   "kind": "question",
+   "language": "ar",
+   "refused": false,
+   "texts": [
+    "JO-FR-2026-017-T35",
+    "JO-AR-2026-017-T31"
+   ],
+   "articles": [
+    "3"
+   ],
+   "answer": "النصوص التشريعية والتنظيمية والآراء القانونية والبرامج التقديرية للمشاريع وغيرها (قرار 4 فبراير 2026، المادة 3)."
+  },
+  "q22": {
+   "kind": "question",
+   "language": "ar",
+   "refused": false,
+   "texts": [
+    "JO-FR-2026-019-T14",
+    "JO-AR-2026-019-T14"
+   ],
+   "articles": [
+    "3"
+   ],
+   "answer": "الديون الناتجة عن ضرائب تم فيها تطبيق عقوبات بسبب مناورات تدليسية وما ماثلها (قرار 24 فبراير 2026، المادة 3)."
+  },
+  "q23": {
+   "kind": "question",
+   "language": "ar",
+   "refused": false,
+   "texts": [
+    "JO-FR-2026-019-T14",
+    "JO-AR-2026-019-T14"
+   ],
+   "articles": [
+    "6"
+   ],
+   "answer": "تخفيض بنسبة 30% من الحقوق البسيطة مع إلغاء العقوبات، بشرط دفع الباقي (المادة 6)."
+  },
+  "q24": {
+   "kind": "question",
+   "language": "ar",
+   "refused": false,
+   "texts": [
+    "JO-FR-2026-018-T17",
+    "JO-AR-2026-018-T15"
+   ],
+   "articles": [
+    "2"
+   ],
+   "answer": "الصيدلي المدير التقني، عن طريق إلكتروني مؤمن عن بعد (قرار 30 سبتمبر 2025، المادة 2)."
+  },
+  "q25": {
+   "kind": "question",
+   "language": "ar",
+   "refused": false,
+   "texts": [
+    "JO-FR-2026-018-T17",
+    "JO-AR-2026-018-T15"
+   ],
+   "articles": [
+    "5",
+    "8"
+   ],
+   "answer": "ثمانية أيام للمعالجة الإدارية، وشهران على الأكثر لقرار الوزير من تاريخ استلام الملف الكامل (المادتان 5 و8)."
+  },
+  "q26": {
+   "kind": "question",
+   "language": "ar",
+   "refused": true,
+   "texts": [],
+   "articles": [],
+   "answer": "خارج النطاق: القانون المغربي ليس في الجريدة الرسمية الجزائرية."
+  },
+  "d01": {
+   "kind": "document",
+   "language": "fr",
+   "refused": false,
+   "texts": [
+    "JO-FR-2026-018-T17",
+    "JO-AR-2026-018-T15"
+   ],
+   "articles": [
+    "2",
+    "3"
+   ],
+   "answer": "Dépôt sur papier par le gérant : la demande doit être déposée par le pharmacien directeur technique par voie électronique sécurisée (art. 2) ; cahier des charges en un seul exemplaire non signé : il en faut deux, renseignés, paraphés et signés (art. 3)."
+  },
+  "d02": {
+   "kind": "document",
+   "language": "ar",
+   "refused": false,
+   "texts": [
+    "JO-FR-2026-027-T07",
+    "JO-AR-2026-027-T06"
+   ],
+   "articles": [
+    "6",
+    "7"
+   ],
+   "answer": "المسافة 20 كلم لمتمهن ذكر أقل من 50 كلم المطلوبة (المادة 6)؛ الطلب قدم في الأسبوع الثالث بدل الأسبوع الأول من التكوين (المادة 7)."
+  },
+  "d03": {
+   "kind": "document",
+   "language": "fr",
+   "refused": false,
+   "texts": [
+    "JO-FR-2026-023-T02",
+    "JO-AR-2026-023-T01"
+   ],
+   "articles": [
+    "32",
+    "34",
+    "37"
+   ],
+   "answer": "Activité de conseil rémunérée interdite (art. 37) ; grève interdite, assimilée à un abandon de poste (art. 32) ; adhésion à un parti politique interdite (art. 34)."
+  },
+  "d04": {
+   "kind": "document",
+   "language": "fr",
+   "refused": false,
+   "texts": [
+    "JO-FR-2026-018-T02",
+    "JO-AR-2026-018-T01"
+   ],
+   "articles": [
+    "5",
+    "8"
+   ],
+   "answer": "Tournage sans autorisation préalable du centre national du cinéma (art. 5) ; cession de l'autorisation à un tiers alors qu'elle est personnelle et incessible (art. 8)."
+  },
+  "d05": {
+   "kind": "document",
+   "language": "ar",
+   "refused": false,
+   "texts": [
+    "JO-FR-2026-019-T13",
+    "JO-AR-2026-019-T13"
+   ],
+   "articles": [
+    "5",
+    "6"
+   ],
+   "answer": "التصريح في نسخة واحدة بدل نسختين (المادة 5)؛ نسبة 5% ودفع لاحق بدل 8% تدفع عند الإيداع (المادة 6)."
+  },
+  "d06": {
+   "kind": "document",
+   "language": "fr",
+   "refused": false,
+   "texts": [
+    "JO-FR-2026-027-T06",
+    "JO-FR-2026-027-T07",
+    "JO-AR-2026-027-T05"
+   ],
+   "articles": [
+    "3",
+    "4",
+    "5"
+   ],
+   "answer": "5 000 000 DA proposés au lieu de 10 000 000 DA pour la télévision (art. 3) ; paiement proposé après la délivrance alors qu'il est exigible avant (art. 4) ; versement en dinars au compte de l'ARAV (art. 5)."
+  },
+  "d07": {
+   "kind": "document",
+   "language": "ar",
+   "refused": false,
+   "texts": [
+    "JO-FR-2026-023-T02",
+    "JO-AR-2026-023-T01"
+   ],
+   "articles": [
+    "35",
+    "34"
+   ],
+   "answer": "وظيفة القاضي تتنافى مع أي عهدة انتخابية سياسية (المادة 35) ويمنع عليه النشاط السياسي (المادة 34): لا يمكن الترشح مع الاحتفاظ بالمنصب."
+  },
+  "b01": {
+   "kind": "brief",
+   "language": "fr",
+   "refused": false,
+   "texts": [
+    "JO-FR-2026-018-T02",
+    "JO-AR-2026-018-T01"
+   ],
+   "articles": [
+    "14",
+    "15"
+   ],
+   "answer": "Demande au moins 30 jours avant expiration (art. 14) ; justificatifs d'activité exigés pour le renouvellement (art. 15) ; conditions de l'art. 10."
+  },
+  "b02": {
+   "kind": "brief",
+   "language": "ar",
+   "refused": false,
+   "texts": [
+    "JO-FR-2026-027-T07",
+    "JO-AR-2026-027-T06"
+   ],
+   "articles": [
+    "6",
+    "7",
+    "9"
+   ],
+   "answer": "الولي الشرعي يقدم الطلب (المادة 7) خلال الأسبوع الأول؛ شرط المسافة 50/30 كلم (المادة 6)؛ المساهمة المالية في مصاريف الإيواء (المادة 9)."
+  },
+  "b03": {
+   "kind": "brief",
+   "language": "fr",
+   "refused": false,
+   "texts": [
+    "JO-FR-2026-019-T13",
+    "JO-AR-2026-019-T13"
+   ],
+   "articles": [
+    "3",
+    "4",
+    "5",
+    "6",
+    "8"
+   ],
+   "answer": "Personnes concernées (art. 3) ; déclaration simplifiée (art. 4) en deux exemplaires à la recette (art. 5) ; 8 % payés au dépôt (art. 6) ; décharge des obligations et poursuites (art. 8)."
+  },
+  "b04": {
+   "kind": "brief",
+   "language": "ar",
+   "refused": false,
+   "texts": [
+    "JO-FR-2026-023-T02",
+    "JO-AR-2026-023-T01"
+   ],
+   "articles": [
+    "26",
+    "31",
+    "32",
+    "34",
+    "37",
+    "43"
+   ],
+   "answer": "واجب التحفظ (26)، سر المداولات (31)، منع الإضراب (32)، منع النشاط السياسي (34)، منع النشاط المربح (37)، التصريح بالممتلكات (43)."
+  },
+  "b05": {
+   "kind": "brief",
+   "language": "fr",
+   "refused": false,
+   "texts": [
+    "JO-FR-2026-018-T17",
+    "JO-AR-2026-018-T15"
+   ],
+   "articles": [
+    "2",
+    "3"
+   ],
+   "answer": "Dépôt électronique par le pharmacien directeur technique (art. 2) ; pièces de l'art. 3 (formulaire, cahier des charges en deux exemplaires signés, statuts...)."
+  },
+  "b06": {
+   "kind": "brief",
+   "language": "ar",
+   "refused": false,
+   "texts": [
+    "JO-FR-2026-018-T02",
+    "JO-AR-2026-018-T01"
+   ],
+   "articles": [
+    "5"
+   ],
+   "answer": "رخصة تصوير مسبقة من المركز الوطني للسينما يطلبها المنتج (المادة 5)."
+  },
+  "b07": {
+   "kind": "brief",
+   "language": "fr",
+   "refused": false,
+   "texts": [
+    "JO-FR-2026-019-T14",
+    "JO-AR-2026-019-T14"
+   ],
+   "articles": [
+    "6",
+    "7"
+   ],
+   "answer": "Annulation des pénalités et abattement de 30 % des droits simples sous réserve de payer le solde (art. 6) ; déclaration de souscription selon le modèle (art. 7)."
+  }
+ }
+}

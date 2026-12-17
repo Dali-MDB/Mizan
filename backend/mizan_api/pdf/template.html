@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}" dir="{{ 'rtl' if lang == 'ar' else 'ltr' }}">
+<head>
+<meta charset="utf-8">
+<title>Mizan · {{ L.title }} · {{ session_id }}</title>
+<meta name="author" content="{{ user.username }}">
+<style>
+{% include '_style.html' %}
+</style>
+</head>
+<body>
+
+<div class="runhead">
+  <div class="brand"><img src="logo.svg" alt=""><b>Mizan</b></div>
+  <div class="doc">{{ L.title }}</div>
+</div>
+
+<div class="runfoot"><span>Mizan · <bdi>{{ user.username }}</bdi>{% if user.email %} · {{ user.email }}{% endif %}</span><span class="pg"></span></div>
+
+<h1>{{ L.title }}</h1>
+<p class="lede">{{ L.lede }}</p>
+
+<table class="meta">
+  <tr><td class="k">{{ L.user }}</td><td><bdi>{{ user.username }}</bdi></td></tr>
+  <tr><td class="k">{{ L.email }}</td><td>{{ user.email or '—' }}</td></tr>
+  <tr><td class="k">{{ L.session }}</td><td>{{ session_id }}</td></tr>
+  <tr><td class="k">{{ L.exported }}</td><td>{{ exported_at }}</td></tr>
+  <tr><td class="k">{{ L.count }}</td><td>{{ exchanges|length }}</td></tr>
+</table>
+
+{% for ex in exchanges %}
+{% set rtl = ex.lang == 'ar' %}{% set sep = '، ' if rtl else ', ' %}{% set pg = 'ص.' if rtl else L.p %}
+<section class="ex">
+  <div class="lead">
+  <div class="exhead"><span class="label">{{ L.question }} {{ loop.index }}</span><span class="label">{{ ex.asked_at }}</span></div>
+  <p class="q{{ ' ar' if rtl }}" dir="{{ 'rtl' if rtl else 'ltr' }}">{{ ex.question }}</p>
+
+  <div class="label" style="margin-bottom:1.5mm">{{ L.answer }}</div>
+  </div>
+  <div class="answer{{ ' ar' if rtl }}" dir="{{ 'rtl' if rtl else 'ltr' }}">
+    {{ ex.answer_html }}
+  </div>
+
+  {% if ex.citations %}
+  <div class="sources">
+    <span class="label">{{ L.sources }}</span>
+    {% for c in ex.citations %}
+    <div class="src{{ ' ar' if rtl }}" dir="{{ 'rtl' if rtl else 'ltr' }}">
+      <div class="n">[{{ loop.index }}]</div>
+      <div class="body">
+        <div class="ref">{{ c.text }}{{ sep }}{{ c.article }}</div>
+        {% if c.jo or c.page %}<div class="jo">{% if c.jo %}<strong>{{ c.jo }}</strong>{% endif %}{% if c.page %}{{ ' — ' if c.jo }}{{ pg }} {{ c.page }}{% endif %}</div>{% endif %}
+        {% if c.excerpt %}<div class="x">« {{ c.excerpt }} »</div>{% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+</section>
+{% endfor %}
+
+<div class="notice">
+  <p><strong>{{ L.notice_t }}</strong></p>
+  <p>{{ L.notice }}</p>
+  {% if sample %}<p>{{ L.sample }}</p>{% endif %}
+</div>
+
+</body>
+</html>

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 470" font-family="Segoe UI, sans-serif" font-size="11">
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#555"/></marker></defs>
+  <style>.b{fill:#fff;stroke:#bbb;stroke-width:1.2}.g{fill:#FBF5E3;stroke:#E5A800;stroke-width:1.4}.k{fill:#F1F4F8;stroke:#8FA3BF;stroke-width:1.2}.t{font-weight:700;font-size:12px;fill:#111}.s{fill:#555;font-size:10px}.h{font-weight:700;font-size:10px;fill:#8a6a00;letter-spacing:1px}.l{stroke:#555;stroke-width:1.3;fill:none;marker-end:url(#a)}</style>
+  <!-- users -->
+  <rect class="b" x="10" y="20" width="150" height="74" rx="10"/><text class="t" x="24" y="44">Web app (FR · AR)</text><text class="s" x="24" y="62">chat, documents, tone,</text><text class="s" x="24" y="76">trends, PDF reports</text>
+  <rect class="b" x="10" y="110" width="150" height="56" rx="10"/><text class="t" x="24" y="133">Admin dashboard</text><text class="s" x="24" y="151">moderation, charts</text>
+  <rect class="b" x="10" y="182" width="150" height="56" rx="10"/><text class="t" x="24" y="205">run tasks.json</text><text class="s" x="24" y="223">competition command</text>
+  <!-- backend -->
+  <rect class="b" x="200" y="20" width="150" height="146" rx="10"/><text class="t" x="214" y="44">Backend (FastAPI)</text>
+  <text class="s" x="214" y="64">accounts, follow-ups</text><text class="s" x="214" y="80">moderation + IP log</text><text class="s" x="214" y="96">trends + AI suggestions</text><text class="s" x="214" y="112">tone line, drafting mode</text><text class="s" x="214" y="128">PDF: report, document</text><text class="s" x="214" y="144">(WeasyPrint)</text>
+  <path class="l" d="M160 57H200"/><path class="l" d="M160 138H200"/>
+  <!-- pipeline -->
+  <rect class="g" x="390" y="10" width="360" height="240" rx="12"/><text class="h" x="404" y="30">VERIFIED ANSWER PIPELINE (legal-workbench)</text>
+  <rect class="b" x="404" y="42" width="100" height="46" rx="8"/><text class="t" x="414" y="62">Guardrail</text><text class="s" x="414" y="78">injection, scope</text>
+  <rect class="b" x="526" y="42" width="100" height="46" rx="8"/><text class="t" x="536" y="62">Executor</text><text class="s" x="536" y="78">Qwen3.8-27B</text>
+  <rect class="b" x="526" y="110" width="210" height="62" rx="8"/><text class="t" x="536" y="129">Tools (request-agnostic)</text><text class="s" x="536" y="145">search · open article · read document</text><text class="s" x="536" y="160">list requirements · assess clauses</text>
+  <rect class="b" x="404" y="190" width="100" height="46" rx="8"/><text class="t" x="414" y="210">Validation</text><text class="s" x="414" y="226">every claim cited</text>
+  <rect class="b" x="526" y="190" width="100" height="46" rx="8"/><text class="t" x="536" y="210">Judge</text><text class="s" x="536" y="226">Gemma 4 31B</text>
+  <rect class="b" x="648" y="190" width="88" height="46" rx="8"/><text class="t" x="658" y="210">Answer</text><text class="s" x="658" y="226">+ sources</text>
+  <path class="l" d="M504 65H526"/><path class="l" d="M576 88V110"/>
+  <path class="l" d="M526 160H470V190"/><path class="l" d="M504 213H526"/><path class="l" d="M626 213H648"/>
+  <path class="l" d="M576 236V246H745V65H626" stroke-dasharray="4 3"/><text class="s" x="634" y="100">send back (max 2×)</text>
+  <path class="l" d="M350 93H404"/><path class="l" d="M160 210H380V75H404"/>
+  <!-- rag -->
+  <rect class="k" x="390" y="270" width="360" height="110" rx="12"/><text class="h" x="404" y="290" fill="#3F5F8F">SEARCH OVER THE GAZETTE (rag)</text>
+  <rect class="b" x="404" y="300" width="160" height="66" rx="8"/><text class="t" x="414" y="319">Hybrid search</text><text class="s" x="414" y="335">bge-m3 embeddings + BM25</text><text class="s" x="414" y="350">fused (RRF), top 8</text>
+  <rect class="b" x="576" y="300" width="160" height="66" rx="8"/><text class="t" x="586" y="319">Query rewriting</text><text class="s" x="586" y="335">in the gazette's style</text><text class="s" x="586" y="350">Qwen3.5-9B, fused</text>
+  <path class="l" d="M600 172V300"/><text class="s" x="606" y="262">passages, status, page</text>
+  <!-- collection -->
+  <rect class="k" x="10" y="270" width="350" height="110" rx="12"/><text class="h" x="24" y="290" fill="#3F5F8F">COLLECTION (built from joradp.dz)</text>
+  <text class="s" x="24" y="312">1,235 issues 2020 → Nov 2026, French + Arabic</text>
+  <text class="s" x="24" y="328">→ one passage per article (156,038), chapter, page</text>
+  <text class="s" x="24" y="344">→ 6,968 texts; FR and AR editions linked</text>
+  <text class="s" x="24" y="360">→ 6,257 repeal / amend links = status on 30 Nov 2026</text>
+  <path class="l" d="M360 333H404"/>
+  <!-- gateway -->
+  <rect class="b" x="10" y="400" width="740" height="56" rx="10" style="stroke-dasharray:5 4"/>
+  <text class="t" x="24" y="423">Model gateway (OpenAI-compatible, per role)</text>
+  <text class="s" x="24" y="441">executor · judge · fast model each point to a hosted provider (ai-grid today) or a local server (Ollama) by configuration only, no code change</text>
+</svg>

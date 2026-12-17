@@ -1,0 +1,53 @@
+{
+  "_note": "Few-shot examples for the query rewriter (wb/rewrite.py). Written from JO n° 10 of 2026 (passages JO-FR-2026-010-* and JO-AR-2026-010-* of the collection). 'language' is the edition searched (an English query is rewritten in French). The rewrites keep the Journal Officiel's wording but never its facts (no deadline, amount or number the question does not give). Keep the retrieval test questions (dev/retrieval_eval.json) on other texts, or the measurement is flattered.",
+  "examples": [
+    {
+      "language": "fr",
+      "query": "jusqu'à quand je peux payer la vignette de ma voiture cette année ?",
+      "queries": ["Le délai de la débite de la vignette automobile pour l'année est prorogé"],
+      "source": "JO-FR-2026-010-T28-A1"
+    },
+    {
+      "language": "fr",
+      "query": "qui donne son avis sur l'organisation du CHU d'Oran ?",
+      "queries": ["Le conseil scientifique est chargé d'émettre des avis et de faire des propositions sur l'organisation et le fonctionnement de l'établissement hospitalier et universitaire d'Oran"],
+      "source": "JO-FR-2026-010-T04-A2"
+    },
+    {
+      "language": "fr",
+      "query": "comment l'argent de la taxe sur l'essence est partagé entre les communes, et dans quelles wilayas ont lieu les festivals de jeunes ?",
+      "queries": [
+        "Modalités de répartition du produit de la taxe sur les produits pétroliers ou assimilés au profit des collectivités locales",
+        "Wilayas accueillant les festivals nationaux de la jeunesse ainsi que leur nature et leur durée"
+      ],
+      "source": "JO-FR-2026-010-T27-A1, JO-FR-2026-010-T29-A1"
+    },
+    {
+      "language": "fr",
+      "query": "Which earlier order on youth festivals was repealed?",
+      "queries": ["Sont abrogées les dispositions de l'arrêté interministériel fixant les wilayas concernées par les festivals nationaux de la jeunesse"],
+      "source": "JO-FR-2026-010-T29-A2"
+    },
+    {
+      "language": "ar",
+      "query": "إلى متى يمكنني دفع قسيمة السيارة هذه السنة؟",
+      "queries": ["يمدّد أجل تحصيل قسيمة السيارات"],
+      "source": "JO-AR-2026-010-T28-A1"
+    },
+    {
+      "language": "ar",
+      "query": "كيف تقسم أموال الرسم على البنزين بين البلديات؟",
+      "queries": ["كيفيات توزيع ناتج الرسم على المنتوجات البترولية أو المماثلة لفائدة الجماعات المحلية"],
+      "source": "JO-AR-2026-010-T27-A1"
+    },
+    {
+      "language": "ar",
+      "query": "ما دور المجلس العلمي في المستشفى الجامعي بوهران، وما هي الولايات التي تستقبل مهرجانات الشباب؟",
+      "queries": [
+        "يكلّف المجلس العلمي بإبداء الآراء وتقديم الاقتراحات والتوصيات حول كل مسألة تتعلق بمهام وتنظيم وسير المؤسسة الاستشفائية الجامعية لوهران",
+        "تحديد الولايات المستقبلة للمهرجانات الوطنية للشباب وطبيعتها ومدتها"
+      ],
+      "source": "JO-AR-2026-010-T04-A2, JO-AR-2026-010-T29-A1-P1"
+    }
+  ]
+}

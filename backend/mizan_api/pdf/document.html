@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}" dir="{{ 'rtl' if lang == 'ar' else 'ltr' }}">
+<head>
+<meta charset="utf-8">
+<title>{{ title }} · {{ ref }}</title>
+<meta name="author" content="{{ user.username }}">
+<style>
+{% include '_style.html' %}
+/* ---------- the drafted document ---------- */
+.kicker{font:600 7pt "Inter",sans-serif; letter-spacing:.9pt; text-transform:uppercase; color:#555; margin:0 0 2mm}
+h1.doctitle{font:700 22pt/1.2 "Serif","Naskh",serif; margin:0 0 2mm; text-align:center}
+.docmeta{text-align:center; font-size:9pt; color:#555; margin:0 0 9mm; padding-bottom:5mm; border-bottom:.8pt solid #000}
+.draft p{margin:0 0 3mm; text-align:justify; hyphens:auto}
+.draft[dir=rtl] p{text-align:right}
+.draft h4{font:700 11.5pt/1.4 "Serif","Naskh",serif; margin:6mm 0 2mm; page-break-after:avoid}
+.draft h4:first-child{margin-top:0}
+.draft ul,.draft ol{margin:0 0 3mm; padding-inline-start:6mm}
+.draft li{margin:0 0 1.4mm}
+.draft sup.cn{font:600 6.5pt "Inter",sans-serif; color:#555; margin-inline-start:.6mm; vertical-align:super; line-height:0}
+.annex{page-break-before:auto; margin-top:10mm; padding-top:5mm; border-top:.8pt solid #000}
+.annex h2{font:600 13pt "Serif","Naskh",serif; margin:0 0 1mm}
+.annex .sub{font-size:9pt; color:#555; margin:0 0 5mm}
+.sign{margin-top:12mm; display:flex; justify-content:space-between; gap:10mm; font-size:9.5pt; page-break-inside:avoid}
+.sign div{flex:1; border-top:.4pt solid #888; padding-top:2mm; color:#555}
+</style>
+</head>
+<body>
+
+<div class="runhead">
+  <div class="brand"><img src="logo.svg" alt=""><b>Mizan</b></div>
+  <div class="doc">{{ L.draft_head }} · {{ ref }}</div>
+</div>
+<div class="runfoot"><span>{{ L.draft_foot }}</span><span class="pg"></span></div>
+
+<p class="kicker" style="text-align:center">{{ L.draft_kicker }}</p>
+<h1 class="doctitle">{{ title }}</h1>
+<p class="docmeta">{{ L.draft_made }} {{ exported_at }}{% if user.username %} · <bdi>{{ user.username }}</bdi>{% endif %}</p>
+
+<div class="draft{{ ' ar' if lang == 'ar' }}" dir="{{ 'rtl' if lang == 'ar' else 'ltr' }}">
+{{ body_html }}
+</div>
+
+<div class="sign"><div>{{ L.sign_date }}</div><div>{{ L.sign_by }}</div></div>
+
+{% if citations %}
+{% set sep = '، ' if lang == 'ar' else ', ' %}{% set pg = 'ص.' if lang == 'ar' else L.p %}
+<section class="annex">
+  <h2>{{ L.annex_t }}</h2>
+  <p class="sub">{{ L.annex_sub }}</p>
+  {% for c in citations %}
+  <div class="src{{ ' ar' if lang == 'ar' }}" dir="{{ 'rtl' if lang == 'ar' else 'ltr' }}">
+    <div class="n">[{{ loop.index }}]</div>
+    <div class="body">
+      <div class="ref">{{ c.text }}{% if c.article %}{{ sep }}{{ c.article }}{% endif %}</div>
+      {% if c.jo or c.page %}<div class="jo">{% if c.jo %}<strong>{{ c.jo }}</strong>{% endif %}{% if c.page %}{{ ' — ' if c.jo }}{{ pg }} {{ c.page }}{% endif %}</div>{% endif %}
+      {% if c.excerpt %}<div class="x">« {{ c.excerpt }} »</div>{% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
+
+<div class="notice">
+  <p><strong>{{ L.notice_t }}</strong></p>
+  <p>{{ L.draft_notice }}</p>
+</div>
+
+</body>
+</html>

@@ -21,7 +21,7 @@ from pydantic import BaseModel, ConfigDict, ValidationError, field_validator
 from wb import validation
 from wb.budget import executor_limits
 from wb.chunks import FileChunkStore
-from wb.contracts import Chunk, Claim, ClaimKind, ExecutorResult, Feedback, Issue, Language, RAGClient, Task
+from wb.contracts import EVIDENCE_REQUIRED, Chunk, Claim, ClaimKind, ExecutorResult, Feedback, Issue, Language, RAGClient, Task
 from wb.guardrails import CANARY
 from wb.llm import LANGUAGE_NAMES, ChatClient, LLMBadOutput, load_prompt, parse_json_object, usage_label
 from wb.rag_client import make_parser
@@ -161,6 +161,7 @@ class LLMSession:
         self.llm = llm
         self.cfg = cfg
         ex, models = cfg["executor"], cfg["llm"]
+        ocr_cfg = cfg.get("ocr") or {}
         self.model = models["executor_model"]
         self.temperature = models.get("temperature_executor", 0.2)
         self.max_tokens = ex.get("max_output_tokens", 4096)
@@ -170,6 +171,12 @@ class LLMSession:
                           fast_model=models["fast_model"], strong_model=models["executor_model"],
                           max_attachment_chars=cfg["input"]["max_field_chars"],
                           assess_batch_size=cfg.get("tools", {}).get("assess_batch_size", 6),
+                          ocr_enabled=bool(ocr_cfg.get("enabled", True)),
+                          ocr_model=str(ocr_cfg.get("model") or models["fast_model"]),
+                          ocr_max_pages=int(ocr_cfg.get("max_pages", 20)),
+                          ocr_dpi=int(ocr_cfg.get("dpi", 150)),
+                          ocr_max_dim=int(ocr_cfg.get("max_image_dim", 1600)),
+                          ocr_concurrency=int(ocr_cfg.get("concurrency", 4)),
                           parser=parser)
         self.registry = ToolRegistry(ctx, max_calls=max_tool_calls or ex["max_tool_calls"])
         self.units = ctx.units
@@ -260,8 +267,15 @@ class LLMSession:
 
     def _result(self, content: str | None, attempt: int) -> ExecutorResult:
         final = _Final.model_validate(parse_json_object(content))
-        claims = [] if final.refused else [Claim(text=c.text, kind=c.kind, chunk_ids=c.chunk_ids)  # type: ignore[arg-type]
-                                           for c in final.claims]
+        claims: list[Claim] = []
+        if not final.refused:
+            for c in final.claims:
+                ids = [cid for cid in c.chunk_ids if cid in self.evidence]
+                if c.kind in EVIDENCE_REQUIRED and not ids:
+                    continue
+                claims.append(Claim(text=c.text, kind=c.kind, chunk_ids=ids))  # type: ignore[arg-type]
+            if final.claims and not claims:
+                raise LLMBadOutput("every legal claim cites no retrieved passage")
         return ExecutorResult(task_id=self.task.id, attempt=attempt, plan=self.plan, answer_text=final.answer_text,
                               refused=final.refused, claims=claims, addressed_issues=final.addressed_issues,
                               tool_calls=self.registry.calls)

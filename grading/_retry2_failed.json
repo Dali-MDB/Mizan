@@ -1,0 +1,12 @@
+[
+ {
+  "id": "d03",
+  "instruction": "Vérifiez ce document au regard du droit algérien en vigueur au 30 novembre 2026. Pour chaque problème, citez le texte et l'article applicables.",
+  "document": "files/d03.docx"
+ },
+ {
+  "id": "d04",
+  "instruction": "تحقق من هذه الوثيقة في ضوء القانون الجزائري الساري المفعول في 30 نوفمبر 2026. اذكر لكل إشكال النص والمادة المطبقين.",
+  "document": "files/d04.pdf"
+ }
+]

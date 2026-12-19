@@ -6,31 +6,31 @@ llm:
   executor_model: Qwen/Qwen3.8-27B
   judge_model: google/gemma-4-31B
   fast_model: Qwen/Qwen3.5-9B
-  request_timeout_s: 60
-  max_retries: 2                      # on 5xx / network errors
+  request_timeout_s: 90
+  max_retries: 3                      # on 5xx / network errors
   tokens_per_minute: null             # per key: calls wait rather than exceed it (null = no pacing; set to the provider's limit per key)
   rate_limit_retries: 5               # on HTTP 429, waiting Retry-After (or 2, 4, 8... s, at most 30 s)
   temperature_executor: 0.2
   temperature_judge: 0.0
 
 executor:
-  max_steps: 6                        # LLM reasoning steps per attempt
-  max_tool_calls: 10                  # tool calls per attempt
+  max_steps: 8                        # LLM reasoning steps per attempt
+  max_tool_calls: 14                  # tool calls per attempt
   max_output_tokens: 4096
   answer_format: plain                # markdown: chat formatting and [[chunk_id]] source marks (set by the backend)
 
 gate:
-  max_corrections: 2                  # 1 initial attempt + up to 2 revisions
-  cycle_timeout_s: 240                # one generate/revise + validate + judge cycle
-  judge_timeout_s: 60
+  max_corrections: 3                  # 1 initial attempt + up to 3 revisions
+  cycle_timeout_s: 360                # one generate/revise + validate + judge cycle
+  judge_timeout_s: 90
   judge_transient_retries: 1
   judge_max_passages: 12
   min_cycle_s: 20                     # do not start an Executor cycle with less time left than this             # passages shown to the Judge for a refusal
 
 runner:
   concurrency: 8
-  run_budget_s: 2700                  # 45 minutes
-  cutoff_s: 2520                      # stop starting work at 42 minutes, write everything
+  run_budget_s: 3300                  # 55 minutes
+  cutoff_s: 3120                      # stop starting work at 52 minutes, write everything
 
 rag:
   mode: file                          # collection (full index) | file (sample) | http | python
@@ -54,8 +54,16 @@ input:
   max_total_chars: 60000
   max_pdf_pages: 200
   max_attachment_mb: 20
-  allowed_attachment_types: [".pdf", ".docx", ".txt"]
+  allowed_attachment_types: [".pdf", ".docx", ".txt", ".png", ".jpg", ".jpeg", ".webp", ".bmp", ".tif", ".tiff"]
   attachment_fields: [document, file, attachment, attachments, pdf]
+
+ocr:
+  enabled: true
+  model: null                         # null = llm.fast_model (vision-capable, e.g. Qwen/Qwen3.5-9B)
+  max_pages: 20
+  dpi: 150
+  max_image_dim: 1600
+  concurrency: 4
 
 tools:
   assess_batch_size: 6                # items per assess_against_law model call (5 to 8)

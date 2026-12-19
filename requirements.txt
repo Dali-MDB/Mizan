@@ -1,0 +1,19 @@
+# Mizan — full project dependencies (agentic workbench, OCR/document scanning, web API, and RAG)
+# Activate the virtual environment first:
+#   Windows PowerShell: .\venv\Scripts\Activate.ps1
+#   Linux / macOS:      source venv/bin/activate
+# Then install:
+#   pip install -r requirements.txt
+
+-e ./legal-workbench[dev]
+-r backend/requirements.txt
+
+# OCR & PDF page rendering
+pillow>=10.0
+pypdfium2>=4.0
+
+# RAG retrieval layer (see rag/requirements.txt for NVIDIA CUDA torch index URL)
+torch>=2.6
+sentence-transformers>=3.0
+numpy>=1.26
+scipy>=1.11

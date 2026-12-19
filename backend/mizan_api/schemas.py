@@ -83,6 +83,18 @@ class WorkbenchAnswer(BaseModel):
     asked: str | None = None             # a follow-up, as rewritten into the standalone question answered
 
 
+class OcrResult(BaseModel):
+    """Extracted text from a scanned PDF, image, or document."""
+
+    filename: str
+    media_type: str
+    pages: int
+    ocr_used: bool
+    language: Literal["ar", "fr", "en"]
+    text: str
+    chars: int
+
+
 class FlagReview(BaseModel):
     status: Literal["new", "dismissed", "confirmed"]
     note: str | None = Field(default=None, max_length=2000)

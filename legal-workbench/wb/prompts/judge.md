@@ -9,7 +9,7 @@ You receive the ORIGINAL request (not the Executor's reading of it), the Executo
 - **request_not_fulfilled**: the answer does what the original request asks, in substance and in form; every part of the request is covered; the checklist matches the request (nothing missing, nothing invented).
 - **unsupported_claim**: each `legal_rule`, `exception`, `condition` and `assessment` claim is stated in the passages it cites (a passage's `chapter`, the chapter the article sits in, is part of it), and is not presented as the law in force when a cited passage's `legal_status` says it was amended, repealed or not yet in force.
 - **missing_exception**: an exception or condition present in the cited passages that changes the answer is not left out.
-- **wrong_citation**: the citations correspond to the claims they support.
+- **wrong_citation**: the citations correspond to the claims they support. Citations are built from passage metadata: do not reject only because the passage text prints a different internal article number than the metadata `article`, as long as the cited passage contains the rule. A law number alone is enough; a date absent from both the passage and its metadata is extra detail, not a citation error.
 - **wrong_language**: the answer is in {language_name} (Arabic citations are allowed).
 - **unjustified_refusal**: when the answer is a refusal, the cited or retrieved passages really do not allow an answer.
 {content_checks}

@@ -1,0 +1,756 @@
+{
+ "q01": {
+  "A": {
+   "answer": 8.5,
+   "citation": 10,
+   "workflow": 10
+  },
+  "B": {
+   "answer": 10,
+   "citation": 10,
+   "workflow": 10
+  },
+  "note": "Candidate B is slightly more precise in identifying that the text actually setting the limit is Art 106 of Decree 04-381, whereas Art 3 of Decree 21-51 is the source of the reference (referral) to that limit. Candidate A conflates the two slightly by saying Art 3 is the text that defines the limit, although it correctly identifies the referral."
+ },
+ "q02": {
+  "A": {
+   "answer": 10,
+   "citation": 10,
+   "workflow": 10
+  },
+  "B": {
+   "answer": 10,
+   "citation": 9,
+   "workflow": 9
+  },
+  "note": "Both candidates provided correct and complete answers based on the provided text. Candidate A is slightly superior as it provided a more comprehensive set of citations (including the Organic Law and Article 1 of the Decree) to establish the legal context of the platform, whereas Candidate B only cited the specific article containing the answer."
+ },
+ "q03": {
+  "A": {
+   "answer": 8.0,
+   "citation": 5.0,
+   "workflow": 6.0
+  },
+  "B": {
+   "answer": 10.0,
+   "citation": 10.0,
+   "workflow": 10.0
+  },
+  "note": "Candidate B provides precise citations for each part of the answer (Art 74 for electronic press creation and Art 76 for printing/hosting), whereas Candidate A only cites Art 73, which primarily deals with periodic publications (print), and relies on a truncated excerpt for the rest."
+ },
+ "q04": {
+  "A": {
+   "answer": 9.0,
+   "citation": 6.0,
+   "workflow": 8.0
+  },
+  "B": {
+   "answer": 9.5,
+   "citation": 6.0,
+   "workflow": 9.0
+  },
+  "note": "Both candidates correctly identified the authority (commission de recours), the deadline (1 month), and the starting point (notification). Candidate B is slightly better as it provides a more complete legal context (mentioning the base decree 18-153 and specific article references). Both candidates suffer from a citation error: they cite 'Article 4' in the metadata while the provided excerpts and the answer content clearly refer to Articles 17, 18, 20, 21, and 22."
+ },
+ "q05": {
+  "A": {
+   "answer": 2.0,
+   "citation": 0.0,
+   "workflow": 3.0
+  },
+  "B": {
+   "answer": 10.0,
+   "citation": 10.0,
+   "workflow": 10.0
+  },
+  "note": "Candidate A refused based on a claim that the text was missing or posterior, whereas Candidate B correctly identified the applicable law (Decree 23-108) for the date requested and correctly noted the subsequent modification (Decree 25-306) to confirm the status as of June 1st, 2025."
+ },
+ "q06": {
+  "A": {
+   "answer": 10,
+   "citation": 10,
+   "workflow": 10
+  },
+  "B": {
+   "answer": 10,
+   "citation": 10,
+   "workflow": 10
+  },
+  "note": "Both candidates provided accurate answers based on the provided legal text. Candidate B provided slightly more comprehensive information by including the notification requirement from Article 10, which adds value to the legal context."
+ },
+ "q07": {
+  "A": {
+   "answer": 2,
+   "citation": 0,
+   "workflow": 3
+  },
+  "B": {
+   "answer": 2,
+   "citation": 0,
+   "workflow": 3
+  },
+  "note": "Both candidates correctly refused to answer based on the provided context, as the general Labor Law (90-11) does not specify a universal maximum duration for trial periods (leaving it to the collective agreement or contract), and the only available texts were for the Ministry of Defense. Both followed a similar logical workflow."
+ },
+ "q08": {
+  "A": {
+   "answer": 2,
+   "citation": 0,
+   "workflow": 3
+  },
+  "B": {
+   "answer": 2,
+   "citation": 0,
+   "workflow": 3
+  },
+  "note": "Both candidates correctly identified the absence of the specific legal text in their provided context and justified their refusal. Since they are identical in behavior, they receive the same scores."
+ },
+ "q09": {
+  "A": {
+   "answer": 10,
+   "citation": 10,
+   "workflow": 10
+  },
+  "B": {
+   "answer": 10,
+   "citation": 10,
+   "workflow": 10
+  },
+  "note": "Both candidates correctly identified that on August 1, 2025, the 2021 decree was in effect (2 sub-directorates), as the amending decree of November 2025 had not yet been issued. Both provided accurate citations and a clear legal reasoning process."
+ },
+ "q10": {
+  "A": {
+   "answer": 10,
+   "citation": 10,
+   "workflow": 10
+  },
+  "B": {
+   "answer": 10,
+   "citation": 10,
+   "workflow": 10
+  },
+  "note": "Both candidates provided perfectly correct answers based on the provided legal texts. Candidate B is slightly more comprehensive by citing the executive decree and the French version of the law, but both fully addressed the user's request with precision."
+ },
+ "q11": {
+  "A": {
+   "answer": 10,
+   "citation": 10,
+   "workflow": 10
+  },
+  "B": {
+   "answer": 10,
+   "citation": 10,
+   "workflow": 10
+  },
+  "note": "Both candidates correctly identified all three elements of the request: the 30-day notification period (Art 8), the regulation number (25), and the legal basis (Art 481 of Law 24-08). Both used the provided excerpts accurately."
+ },
+ "q12": {
+  "A": {
+   "answer": 10,
+   "citation": 10,
+   "workflow": 10
+  },
+  "B": {
+   "answer": 10,
+   "citation": 10,
+   "workflow": 10
+  },
+  "note": "Both candidates provided perfectly accurate answers based on the provided legal texts. They correctly identified the authority (Wali), the deadline (1 month), and the possibility of judicial recourse. Candidate A included the Arabic version of the decree in citations, which is a slight plus for completeness in an Algerian context, but both are excellent."
+ },
+ "q13": {
+  "A": {
+   "answer": 10,
+   "citation": 10,
+   "workflow": 10
+  },
+  "B": {
+   "answer": 9,
+   "citation": 8,
+   "workflow": 9
+  },
+  "note": "Candidate A is slightly superior as it explicitly lists 'la hiérarchie des modes de traitement des déchets' as one of the added principles (as per the text of Art 2), whereas Candidate B treats it only as the mechanism for the priority list. Candidate A also provides more comprehensive citations including the Arabic text."
+ },
+ "q14": {
+  "A": {
+   "answer": 8.0,
+   "citation": 6.0,
+   "workflow": 7.0
+  },
+  "B": {
+   "answer": 8.0,
+   "citation": 5.0,
+   "workflow": 6.0
+  },
+  "note": "Both candidates correctly answer the legal question (40% is forbidden as the limit is 30%, and the Wali signs). However, both suffer from a significant issue: the provided 'cited passages' (excerpts) do not actually contain the text mentioning the 30% limit or the specific signing authority (Wali), although they cite the correct laws/decrees. Candidate A is slightly better as its citations are more consistent with the provided excerpts, whereas Candidate B cites 'Article 2' of Law 25-07 but the excerpt provided for that article contains only definitions and no mention of the 30% limit."
+ },
+ "q15": {
+  "A": {
+   "answer": 9.5,
+   "citation": 10,
+   "workflow": 10
+  },
+  "B": {
+   "answer": 9.5,
+   "citation": 10,
+   "workflow": 10
+  },
+  "note": "Both candidates correctly identified the applicable law for the date requested (Decree 24-202) and correctly noted that the subsequent Decree 25-176 was not yet in effect. Both provided the exact wording of the criterion."
+ },
+ "q16": {
+  "A": {
+   "answer": 8.5,
+   "citation": 9,
+   "workflow": 9
+  },
+  "B": {
+   "answer": 8.5,
+   "citation": 9,
+   "workflow": 9
+  },
+  "note": "Both candidates provide correct and complete answers based on the provided excerpts. They both correctly identify the prohibition (Art 24), the fine amount (Art 121), the payment deadline (Art 110), and the consequences of non-payment (Art 112). Note: The provided excerpt for Art 121 is truncated and does not explicitly list 'phone use' as point 17, but both candidates assume this based on the request's context and the general classification of 4th degree fines. Since the excerpts are the only data provided, this is a shared limitation."
+ },
+ "q17": {
+  "A": {
+   "answer": 10.0,
+   "citation": 10.0,
+   "workflow": 10.0
+  },
+  "B": {
+   "answer": 10.0,
+   "citation": 10.0,
+   "workflow": 10.0
+  },
+  "note": "Both candidates provided perfectly accurate answers based on the provided legal excerpts. Candidate A included additional relevant information regarding financial contributions (Art 9), while Candidate B focused strictly on the requested questions. Both are correct and well-cited."
+ },
+ "q18": {
+  "A": {
+   "answer": 10,
+   "citation": 10,
+   "workflow": 10
+  },
+  "B": {
+   "answer": 10,
+   "citation": 10,
+   "workflow": 10
+  },
+  "note": "Both candidates correctly identified the relevant authority (Conseil scientifique et technique) and the applicable law (Decree 21-170) for the specific date requested. Both correctly noted that the subsequent modification (Decree 23-323) occurred after the target date. Candidate B provides slightly more detail regarding the annexes, but both are complete and accurate."
+ },
+ "q19": {
+  "A": {
+   "answer": 10,
+   "citation": 10,
+   "workflow": 10
+  },
+  "B": {
+   "answer": 10,
+   "citation": 10,
+   "workflow": 10
+  },
+  "note": "Both candidates provided perfectly accurate answers based on the provided legal texts. Candidate B provided slightly more comprehensive legal context by linking the executive decree to the underlying law (Law 25-09), but both are correct and complete."
+ },
+ "q20": {
+  "A": {
+   "answer": 10,
+   "citation": 10,
+   "workflow": 10
+  },
+  "B": {
+   "answer": 8.5,
+   "citation": 6,
+   "workflow": 8
+  },
+  "note": "Candidate A is superior as it provides a complete answer based on the provided excerpts, including the electronic filing process (Art 10). Candidate B includes a citation to the abrogated Decree 23-429 (Art 7) which is irrelevant to the specific question about deadlines and annual confirmation, and fails to cite the specific passage supporting the annual confirmation requirement (which is mentioned in the answer but missing from the provided excerpts for B, whereas A correctly identifies the source context)."
+ },
+ "q21": {
+  "A": {
+   "answer": 10,
+   "citation": 10,
+   "workflow": 10
+  },
+  "B": {
+   "answer": 10,
+   "citation": 10,
+   "workflow": 10
+  },
+  "note": "Both candidates provided identical, correct, and well-supported answers based on the provided legal text."
+ },
+ "q22": {
+  "A": {
+   "answer": 2,
+   "citation": 0,
+   "workflow": 3
+  },
+  "B": {
+   "answer": 2,
+   "citation": 0,
+   "workflow": 3
+  },
+  "note": "Both candidates correctly identified that the request asks for Tunisian law, which is outside the scope of the provided Algerian legal database. The refusals are justified."
+ },
+ "q23": {
+  "A": {
+   "answer": 10,
+   "citation": 10,
+   "workflow": 10
+  },
+  "B": {
+   "answer": 9,
+   "citation": 9,
+   "workflow": 9
+  },
+  "note": "Candidate A is slightly more comprehensive by including the specific exposure limit (Article 8) and the mandatory follow-up measurement period in case of exceedance (Article 20), providing a more complete legal picture for the user."
+ },
+ "q24": {
+  "A": {
+   "answer": 10,
+   "citation": 10,
+   "workflow": 10
+  },
+  "B": {
+   "answer": 10,
+   "citation": 10,
+   "workflow": 10
+  },
+  "note": "Both candidates provided identical, correct, and complete answers based on the provided legal excerpts. They correctly identified the financial penalties, administrative measures (warning and closure), and judicial measures (deregistration) as specified in the 2026 amendment."
+ },
+ "q25": {
+  "A": {
+   "answer": 9.0,
+   "citation": 10.0,
+   "workflow": 10.0
+  },
+  "B": {
+   "answer": 4.0,
+   "citation": 5.0,
+   "workflow": 4.0
+  },
+  "note": "Candidate A correctly identifies that on June 1, 2025, the original version of Decree 20-05 was in effect (as the amending Decree 25-298 only took effect in November 2025). Under the original Art 3, the Council was responsible for approving the strategy. Candidate B incorrectly applies the amended version of the law to a date prior to the amendment's effective date."
+ },
+ "q26": {
+  "A": {
+   "answer": 2,
+   "citation": 0,
+   "workflow": 3
+  },
+  "B": {
+   "answer": 2,
+   "citation": 0,
+   "workflow": 3
+  },
+  "note": "Both candidates provided a justified refusal based on the absence of the relevant Civil Code articles in their provided data. They correctly identified that the available texts (criminal/fiscal/state debts) were inapplicable to a private civil loan."
+ },
+ "q27": {
+  "A": {
+   "answer": 10,
+   "citation": 10,
+   "workflow": 10
+  },
+  "B": {
+   "answer": 10,
+   "citation": 10,
+   "workflow": 10
+  },
+  "note": "Both candidates provided perfectly accurate answers based on the provided legal texts. They correctly identified that on December 15, 2024, the restrictive condition of Article 5 of Decree 24-325 applied (no income for applicant or spouse), and that the exception introduced by Decree 25-307 only took effect in November 2025."
+ },
+ "q28": {
+  "A": {
+   "answer": 10,
+   "citation": 10,
+   "workflow": 10
+  },
+  "B": {
+   "answer": 10,
+   "citation": 10,
+   "workflow": 10
+  },
+  "note": "Both candidates provided perfectly accurate answers based on the provided legal texts. They correctly identified the 60-day deadline and the starting point (receipt of the filing acknowledgment). Candidate B is slightly more detailed by citing Article 2 for context, but both are excellent."
+ },
+ "q29": {
+  "A": {
+   "answer": 10,
+   "citation": 10,
+   "workflow": 10
+  },
+  "B": {
+   "answer": 9,
+   "citation": 7,
+   "workflow": 8
+  },
+  "note": "Candidate A is perfect. Candidate B includes an irrelevant citation (Article 403 bis 10) and a corresponding passage that does not relate to the answer, slightly degrading its precision."
+ },
+ "q30": {
+  "A": {
+   "answer": 0,
+   "citation": 0,
+   "workflow": 0
+  },
+  "B": {
+   "answer": 10,
+   "citation": 10,
+   "workflow": 10
+  },
+  "note": "Candidate B provides a precise and complete answer based on the provided legal texts, correctly identifying both the specific direction and the general directorate. The workflow is evident through the use of specific articles from the internal organization decision and presidential decrees."
+ },
+ "q31": {
+  "A": {
+   "answer": 10,
+   "citation": 10,
+   "workflow": 10
+  },
+  "B": {
+   "answer": 10,
+   "citation": 10,
+   "workflow": 10
+  },
+  "note": "Both candidates provided correct and complete answers based on the provided legal texts. Candidate A is slightly more detailed in its explanation of the executive decree, but both are accurate and well-cited."
+ },
+ "q32": {
+  "A": {
+   "answer": 8.5,
+   "citation": 5.0,
+   "workflow": 7.0
+  },
+  "B": {
+   "answer": 8.5,
+   "citation": 5.0,
+   "workflow": 7.0
+  },
+  "note": "Both candidates provide the correct legal answer based on the provided context. However, both suffer from a significant citation flaw: they cite 'Article 1' of Law 25-08, but the provided excerpt only shows the text of 'Art. 28'. The specific quote regarding the non-reduction of the 150 days (which would be in Art. 29) is missing from the provided 'cited passages' excerpt, meaning the candidates are using external knowledge or hallucinating the presence of the text in the provided snippet. Since both are identical in this error and correct in the legal conclusion, they are scored equally."
+ },
+ "q33": {
+  "A": {
+   "answer": 10,
+   "citation": 10,
+   "workflow": 10
+  },
+  "B": {
+   "answer": 10,
+   "citation": 10,
+   "workflow": 10
+  },
+  "note": "Both candidates correctly identified the applicable law (Executive Decree 26-80), the specific discount rate (80% for 100% disability), and performed the calculation accurately (14,000 * 0.2 = 2,800). Both provided precise citations."
+ },
+ "q34": {
+  "A": {
+   "answer": 10,
+   "citation": 10,
+   "workflow": 10
+  },
+  "B": {
+   "answer": 10,
+   "citation": 10,
+   "workflow": 10
+  },
+  "note": "Both candidates provided identical, high-quality legal analysis based on the provided excerpts. They correctly identified the role of the temporary deposit operator and the customs receiver, the conditions for third-party warehouses, and the 8-day time limit. Both followed a rigorous evidence-based workflow."
+ },
+ "q35": {
+  "A": {
+   "answer": 5.0,
+   "citation": 2.0,
+   "workflow": 4.0
+  },
+  "B": {
+   "answer": 5.0,
+   "citation": 2.0,
+   "workflow": 4.0
+  },
+  "note": "Both candidates provide the same answer and claim it is based on Article 81 (modified by Art 97 of Law 25-17). However, the provided cited passages are truncated and do not actually contain the specific tariffs for passenger cars (1,000 DZD and 5,000 DZD); they only mention tariffs for utility vehicles and trucks. The candidates are hallucinating the specific numbers from the provided text, although the numbers might be legally correct in the full law, they are not supported by the provided excerpts."
+ },
+ "q36": {
+  "A": {
+   "answer": 2,
+   "citation": 0,
+   "workflow": 3
+  },
+  "B": {
+   "answer": 10,
+   "citation": 10,
+   "workflow": 10
+  },
+  "note": "Candidate B correctly identified the legal basis, performed the date calculation accurately according to the request's constraints, and cited the specific article. Candidate A refused."
+ },
+ "q37": {
+  "A": {
+   "answer": 10,
+   "citation": 10,
+   "workflow": 10
+  },
+  "B": {
+   "answer": 9,
+   "citation": 8,
+   "workflow": 9
+  },
+  "note": "Candidate A is superior because it provides a more complete answer by detailing the specific documents required for the application (Art 5), which is crucial for someone asking 'what else is needed' to open a business. Candidate A also correctly cites Art 5 in its citations list, whereas Candidate B mentions Art 3 and Art 2 in the text but fails to include them in the formal citations list."
+ },
+ "q38": {
+  "A": {
+   "answer": 10,
+   "citation": 10,
+   "workflow": 10
+  },
+  "B": {
+   "answer": 8.5,
+   "citation": 10,
+   "workflow": 10
+  },
+  "note": "Candidate A correctly calculated the difference between Dec 10 and Dec 15 as 5 days. Candidate B incorrectly stated it was 3 days."
+ },
+ "q39": {
+  "A": {
+   "answer": 10,
+   "citation": 10,
+   "workflow": 10
+  },
+  "B": {
+   "answer": 10,
+   "citation": 10,
+   "workflow": 10
+  },
+  "note": "Both candidates provided correct and complete answers based on the provided legal texts. They correctly identified that the Simplified Joint Stock Company (SAS) is commercial by form regardless of its object, citing Article 544 of the Commercial Code as amended by Law 22-09."
+ },
+ "q40": {
+  "A": {
+   "answer": 2,
+   "citation": 0,
+   "workflow": 3
+  },
+  "B": {
+   "answer": 2,
+   "citation": 0,
+   "workflow": 3
+  },
+  "note": "Both candidates correctly identified that loyalty program details are commercial terms, not legislative ones found in the Official Gazette. They provided justified refusals."
+ },
+ "q41": {
+  "A": {
+   "answer": 10,
+   "citation": 10,
+   "workflow": 10
+  },
+  "B": {
+   "answer": 10,
+   "citation": 10,
+   "workflow": 10
+  },
+  "note": "Both candidates provide correct and complete answers based on the provided legal texts. They correctly identify that the 2021 decree did not specify a deadline or fee, and that these were introduced by the 2023 decree. Candidate A includes an Arabic citation which is redundant but accurate."
+ },
+ "q42": {
+  "A": {
+   "answer": 10,
+   "citation": 10,
+   "workflow": 10
+  },
+  "B": {
+   "answer": 8,
+   "citation": 10,
+   "workflow": 9
+  },
+  "note": "Candidate A provides a definitive answer based on the current law (the amending decree), which is the standard approach in legal QA. Candidate B provides a conditional answer based on the date of attribution, which is logically sound but less direct for the user's request. Both correctly identified the equal distribution rule and the updated amount."
+ },
+ "q43": {
+  "A": {
+   "answer": 10,
+   "citation": 10,
+   "workflow": 10
+  },
+  "B": {
+   "answer": 10,
+   "citation": 10,
+   "workflow": 10
+  },
+  "note": "Both candidates provided perfectly accurate answers based on the provided legal excerpts. Candidate A included slightly more citations (Article 2), while Candidate B was more concise; both are correct and follow the evidence-based workflow."
+ },
+ "q44": {
+  "A": {
+   "answer": 10,
+   "citation": 10,
+   "workflow": 10
+  },
+  "B": {
+   "answer": 10,
+   "citation": 9,
+   "workflow": 9
+  },
+  "note": "Both candidates correctly identified the 5-year minimum engagement period from Art 27 of Decree 25-199 and calculated the date correctly. Candidate A is slightly superior as it includes the Arabic version of the citation and mentions that application modalities are defined by the cooperative's statutes, which is explicitly stated in the provided Arabic text of Art 27."
+ },
+ "q45": {
+  "A": {
+   "answer": 10,
+   "citation": 10,
+   "workflow": 10
+  },
+  "B": {
+   "answer": 10,
+   "citation": 10,
+   "workflow": 10
+  },
+  "note": "Both candidates correctly identified the applicable minister for the specific date (October 1, 2024) by analyzing the original decree (24-115) and noting that the amending decree (26-66) only took effect in 2026. Both provided precise citations and followed a logical legal workflow."
+ },
+ "q46": {
+  "A": {
+   "answer": 2,
+   "citation": 0,
+   "workflow": 3
+  },
+  "B": {
+   "answer": 2,
+   "citation": 0,
+   "workflow": 3
+  },
+  "note": "Both candidates correctly identified that the provided data (Journal Officiel) does not contain the specific case law (Cour suprême) requested. Both provided a justified refusal based on the absence of evidence in the source material."
+ },
+ "q47": {
+  "A": {
+   "answer": 2,
+   "citation": 0,
+   "workflow": 3
+  },
+  "B": {
+   "answer": 10,
+   "citation": 10,
+   "workflow": 10
+  },
+  "note": "Candidate B correctly identified the flat tax per unit from the provided legal text and performed the calculation for two units. Candidate A refused."
+ },
+ "q48": {
+  "A": {
+   "answer": 9.5,
+   "citation": 9.0,
+   "workflow": 9.0
+  },
+  "B": {
+   "answer": 10.0,
+   "citation": 10.0,
+   "workflow": 10.0
+  },
+  "note": "Candidate B is superior because it includes the definition of 'Producteur/metteur du produit sur le marché' from Article 2 of Law 25-02, which explicitly links importation and sale to the legal obligations, providing a more complete legal reasoning than Candidate A."
+ },
+ "q49": {
+  "A": {
+   "answer": 10,
+   "citation": 10,
+   "workflow": 10
+  },
+  "B": {
+   "answer": 9,
+   "citation": 8,
+   "workflow": 9
+  },
+  "note": "Candidate A is perfect. It correctly identifies the applicable law for the specific date (Nov 2025), notes the future amendment, and crucially cites Article 5 of Decree 26-87 to prove the effective date of the change (Jan 1, 2026). Candidate B reaches the correct conclusion but fails to cite Article 5, which is the legal basis for the temporal application of the law."
+ },
+ "q50": {
+  "A": {
+   "answer": 9.5,
+   "citation": 8.0,
+   "workflow": 9.0
+  },
+  "B": {
+   "answer": 9.5,
+   "citation": 8.0,
+   "workflow": 9.0
+  },
+  "note": "Both candidates correctly identified the relevant legal provision (Art 23 of Decree 18-196 as amended by Art 4 of Decree 26-70) and listed the three eligible grades. Both candidates cited 'Article 13 bis 6' in the citation field despite the answer being based on 'Article 4', although the provided passage excerpt contains both. Candidate A provides a slightly better legal conclusion by explicitly stating that the basic grade is excluded."
+ },
+ "d01": {
+  "A": {
+   "answer": 0,
+   "citation": 0,
+   "workflow": 0
+  },
+  "B": {
+   "answer": 9.5,
+   "citation": 10,
+   "workflow": 10
+  },
+  "note": "Candidate A refused without justification. Candidate B provided a comprehensive legal analysis, correctly identifying three non-conformities in the document based on the specific articles of Law 23-12, with precise citations and a clear step-by-step verification process."
+ },
+ "d02": {
+  "A": {
+   "answer": 2,
+   "citation": 0,
+   "workflow": 0
+  },
+  "B": {
+   "answer": 9.5,
+   "citation": 10,
+   "workflow": 10
+  },
+  "note": "Candidate B provided a comprehensive legal analysis, correctly identifying conflicts between the document and the specific executive decree, citing exact articles, and following a clear step-by-step review process. Candidate A refused."
+ },
+ "b01": {
+  "A": {
+   "answer": 0,
+   "citation": 0,
+   "workflow": 0
+  },
+  "B": {
+   "answer": 7.0,
+   "citation": 8.0,
+   "workflow": 8.0
+  },
+  "note": "Candidate A is a total refusal. Candidate B follows the legal workflow well, using the provided excerpts to answer the specific points of the brief. However, the answer is incomplete: it cuts off at point 4 (Délai de réponse) and fails to address the 'missing documents' part of the request, despite the provided excerpts containing information on the process."
+ },
+ "b02": {
+  "A": {
+   "answer": 9.0,
+   "citation": 9.5,
+   "workflow": 9.0
+  },
+  "B": {
+   "answer": 9.5,
+   "citation": 9.5,
+   "workflow": 9.5
+  },
+  "note": "Both candidates provided excellent, legally sound answers based on Law 22-18 and Decree 22-299. Candidate B is slightly superior in structure and precision, specifically by citing Article 26 to justify the inclusion of food industry in the 'Sector System', and providing a cleaner layout for the memo."
+ },
+ "d03": {
+  "A": {
+   "answer": 0,
+   "citation": 0,
+   "workflow": 0
+  },
+  "B": {
+   "answer": 9.5,
+   "citation": 10,
+   "workflow": 10
+  },
+  "note": "Candidate B provided a comprehensive legal analysis based on the specific future date requested, correctly identifying non-conformities in the document and citing the precise articles of the law and its amendments. Candidate A refused without justification."
+ },
+ "d04": {
+  "A": {
+   "answer": 2,
+   "citation": 0,
+   "workflow": 3
+  },
+  "B": {
+   "answer": 10,
+   "citation": 10,
+   "workflow": 10
+  },
+  "note": "Candidate A refused based on a technical inability to read the PDF, which is a justified refusal in a real-world scenario, but in a competition context, it fails to provide the requested legal analysis. Candidate B successfully extracted the data, identified five specific legal conflicts between the document and the cited Executive Decree 25-53, provided the exact articles, and mapped them correctly to the document's clauses."
+ },
+ "b03": {
+  "A": {
+   "answer": 0,
+   "citation": 0,
+   "workflow": 0
+  },
+  "B": {
+   "answer": 9,
+   "citation": 10,
+   "workflow": 10
+  },
+  "note": "Candidate A refused. Candidate B provided a high-quality legal note based on the specific law requested (Law 25-06), addressing all points of the brief (form, formalities, modification clause, and the limit on generations) with precise article citations and a clear legal workflow."
+ },
+ "b04": {
+  "A": {
+   "answer": 0,
+   "citation": 0,
+   "workflow": 0
+  },
+  "B": {
+   "answer": 7.5,
+   "citation": 8.0,
+   "workflow": 8.0
+  },
+  "note": "Candidate A refused. Candidate B provided a well-structured legal memo answering almost all questions with specific citations from the provided passages. It failed to complete the final answer regarding the beneficial owner register (the text cuts off), which prevents a perfect score."
+ }
+}

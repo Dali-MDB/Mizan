@@ -129,6 +129,10 @@ textarea:focus-visible{outline:0}
 .bar{display:flex;align-items:center;gap:8px}
 .plus{width:34px;height:34px;border-radius:10px;background:var(--chip-on);color:var(--chip-on-ink);display:grid;place-items:center;flex:none}
 .plus svg{width:18px;height:18px}
+.scan-btn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 11px;border-radius:10px;border:1px solid var(--line);background:var(--chip);color:var(--ink);font-size:13px;font-weight:500;flex:none;transition:border-color .15s,background .15s}
+.scan-btn:hover,.scan-btn:focus-visible{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--chip))}
+.scan-btn svg{width:16px;height:16px;color:var(--accent)}
+@media (max-width:520px){.scan-btn span{display:none}.scan-btn{padding:0 9px}}
 .mic,.send{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:none}
 .mic{color:var(--muted)}
 .tone{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);margin-inline-end:6px}
@@ -177,6 +181,7 @@ body.src .drawer{transform:none;visibility:visible;transition-delay:0s}
 @keyframes fin{from{opacity:0;transform:translateY(4px) scale(.97)}}
 .ficon{width:30px;height:36px;flex:none;color:var(--c)}
 .ficon svg{width:100%;height:100%;display:block}
+.fthumb{width:34px;height:36px;flex:none;border-radius:7px;object-fit:cover;border:1px solid var(--line);background:var(--bg-soft)}
 .fmeta{min-width:0;display:flex;flex-direction:column;gap:2px;flex:1}
 .fname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500;font-size:13px;direction:ltr;text-align:start}
 .fsub{font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:5px}
@@ -413,6 +418,34 @@ body.onb-view .gate{display:flex;flex-direction:column;padding:84px 28px 40px}
 .next{padding:8px 16px;font-size:14px;font-weight:500;border-radius:999px;background:var(--accent);color:var(--accent-ink)}
 
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.lang-out #main,.lang-out .gate>*{opacity:1;transform:none}}
+
+/* ---------- document scanner modal ---------- */
+.smodal{position:fixed;inset:0;z-index:85;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(15,15,12,.52);backdrop-filter:blur(4px)}
+.smodal.on{display:flex}
+.scard{position:relative;width:min(680px,100%);max-height:90dvh;overflow-y:auto;background:var(--card-solid);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:22px;display:flex;flex-direction:column;gap:14px;animation:fin .2s ease}
+.scard h2{margin:0;padding-inline-end:40px;font-family:var(--serif);font-weight:500;font-size:23px}
+.ssub{margin:0;font-size:13.5px;color:var(--muted);line-height:1.5}
+.sactions{display:flex;flex-wrap:wrap;gap:8px}
+.sbtn{display:inline-flex;align-items:center;gap:7px;padding:9px 14px;border-radius:11px;border:1px solid var(--line);background:var(--chip);font-size:13.5px;font-weight:500;color:var(--ink);transition:border-color .15s,background .15s}
+.sbtn:hover:not(:disabled){border-color:var(--accent)}
+.sbtn:disabled{opacity:.45;cursor:not-allowed}
+.sbtn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.sbtn svg{width:16px;height:16px;flex:none}
+.scam{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#000;display:flex;flex-direction:column;align-items:center}
+.scam[hidden]{display:none}
+.scam video{width:100%;max-height:300px;object-fit:contain;display:block}
+.scam-bar{width:100%;display:flex;justify-content:center;gap:10px;padding:10px;background:rgba(0,0,0,.65)}
+.sprev{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--chip)}
+.sprev[hidden]{display:none}
+.sprev img{width:54px;height:54px;object-fit:cover;border-radius:8px;border:1px solid var(--line);flex:none}
+.sprev-meta{min-width:0;flex:1;display:flex;flex-direction:column;gap:2px}
+.sprev-meta b{font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr;text-align:start}
+.sprev-meta span{font-size:12px;color:var(--muted)}
+.sstat{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);min-height:20px}
+.sstat.err{color:#C0392B}
+.stext{width:100%;min-height:170px;max-height:320px;resize:vertical;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:14px;line-height:1.6}
+.stext[hidden]{display:none}
+.sfoot{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
 </style>
 </head>
 <body>
@@ -467,10 +500,14 @@ body.onb-view .gate{display:flex;flex-direction:column;padding:84px 28px 40px}
         </div>
         <textarea id="input" rows="1" data-i18n-ph="ph" placeholder="Posez votre question…" aria-label="Message"></textarea>
         <div class="bar">
-          <button class="plus" id="plus" data-i18n-aria="upload" aria-label="Ajouter un document">
+          <button class="plus" id="plus" data-i18n-aria="upload" data-i18n-title="upload" aria-label="Ajouter un document">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
           </button>
-          <input type="file" id="file" accept=".pdf,.doc,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword" multiple hidden>
+          <button class="scan-btn" id="scanBtn" type="button" data-i18n-aria="scan_btn" aria-label="Scanner">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v2M4 17v2a1 1 0 0 0 1 1h3M16 20h3a1 1 0 0 0 1-1v-2"/><path d="M7 12h10"/></svg>
+            <span data-i18n="scan_btn">Scanner</span>
+          </button>
+          <input type="file" id="file" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.webp,.bmp,.tif,.tiff,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword,image/*" multiple hidden>
           <div class="grow"></div>
           <label class="tone" title="Ton de la réponse"><span data-i18n="tone">Ton</span>
             <select id="tone">
@@ -572,6 +609,40 @@ body.onb-view .gate{display:flex;flex-direction:column;padding:84px 28px 40px}
   </div>
 </aside>
 
+<div class="smodal" id="scanModal" role="dialog" aria-modal="true" aria-labelledby="scanTitle">
+  <div class="scard">
+    <button class="icon-btn close" id="scanClose" type="button" aria-label="Close">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <h2 id="scanTitle" data-i18n="scan_title">Scanner un document (OCR)</h2>
+    <p class="ssub" data-i18n="scan_sub">Importez un PDF scanné ou une photo de document, ou utilisez votre caméra pour extraire le texte (arabe / français).</p>
+    <div class="sactions">
+      <button class="sbtn" id="scanPick" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg><span data-i18n="scan_pick">Choisir un fichier / photo</span></button>
+      <button class="sbtn" id="scanCamBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span data-i18n="scan_cam">Caméra</span></button>
+      <input type="file" id="scanFile" accept=".pdf,.png,.jpg,.jpeg,.webp,.bmp,.tif,.tiff,application/pdf,image/*" hidden>
+    </div>
+    <div class="scam" id="scanCamBox" hidden>
+      <video id="scanVideo" autoplay playsinline muted></video>
+      <div class="scam-bar">
+        <button class="sbtn pri" id="scanSnap" type="button" data-i18n="scan_snap">Capturer</button>
+        <button class="sbtn" id="scanCamStop" type="button" data-i18n="scan_cam_stop">Fermer la caméra</button>
+      </div>
+    </div>
+    <div class="sprev" id="scanPrev" hidden>
+      <img id="scanThumb" alt="" hidden>
+      <div class="sprev-meta"><b id="scanName"></b><span id="scanMeta"></span></div>
+      <button class="sbtn pri" id="scanRun" type="button" data-i18n="scan_run">Extraire le texte (OCR)</button>
+    </div>
+    <div class="sstat" id="scanStat"></div>
+    <textarea class="stext" id="scanText" dir="auto" hidden></textarea>
+    <div class="sfoot">
+      <button class="sbtn" id="scanCopy" type="button" hidden data-i18n="scan_copy">Copier</button>
+      <button class="sbtn" id="scanInsert" type="button" hidden data-i18n="scan_insert">Insérer dans la question</button>
+      <button class="sbtn pri" id="scanAttach" type="button" hidden data-i18n="scan_attach">Joindre au chat</button>
+    </div>
+  </div>
+</div>
+
 <script>
 /* ============================================================
    1) BACKEND — the Mizan API (backend/, FastAPI). The page is served by it,
@@ -605,6 +676,11 @@ async function askWorkbench({ question, files, lang, history }) {
   files.forEach(f => form.append('files', f, f.name));
   return api('/api/workbench', { method: 'POST', form });
 }
+async function ocrDocument(file) {
+  const form = new FormData();
+  form.append('file', file, file.name);
+  return api('/api/ocr', { method: 'POST', form });
+}
 async function authenticate({ mode, username, password }) {      // mode: 'login' | 'signup'
   const s = await api('/api/auth/' + mode, { method: 'POST', json: { username, password } });
   token.set(s.access_token);
@@ -618,7 +694,14 @@ async function saveProfile(profile) {
 /* ============================================================ */
 const T = {
   fr:{ hi:'Bonjour', q:'Que souhaitez-vous savoir sur le droit algérien ?', ph:'Posez votre question…',
-    upload:'Ajouter un document (PDF ou Word)', voice:'Dictée vocale', send:'Envoyer',
+    upload:'Ajouter un document (PDF, Word ou image)', voice:'Dictée vocale', send:'Envoyer',
+    scan_btn:'Scanner', scan_title:'Scanner un document (OCR)',
+    scan_sub:'Importez un PDF scanné ou une photo de document, ou utilisez votre caméra pour extraire le texte (arabe / français).',
+    scan_pick:'Choisir un fichier / photo', scan_cam:'Caméra', scan_snap:'Capturer', scan_cam_stop:'Fermer la caméra',
+    scan_run:'Extraire le texte (OCR)', scan_busy:'Extraction OCR en cours…',
+    scan_ok:'Texte extrait ({n} page{s}, {c} caractères).', scan_native:'Texte lu ({n} page{s}, {c} caractères).',
+    scan_copy:'Copier', scan_copied:'Copié ✓', scan_insert:'Insérer dans la question', scan_attach:'Joindre au chat',
+    scan_nocam:'Caméra indisponible ou permission refusée.',
     foot:'Chaque réponse cite le texte et l’article du Journal Officiel.',
     src:'Source officielle', s_text:'Texte', s_art:'Article', s_pass:'Passage', s_page:'La page du Journal Officiel s’affichera ici.', s_open:'Ouvrir le PDF sur joradp.dz',
     demo_ask:'Ici apparaîtra la réponse, rédigée dans la langue de la question.',
@@ -638,17 +721,24 @@ const T = {
     intents:[['rights','Comprendre mes droits et obligations'],['check','Vérifier un contrat ou un document'],['draft','Préparer ou rédiger un acte'],['research','Faire une recherche juridique'],['learn','Apprendre et réviser']],
     domains:[['work','Droit du travail'],['business','Droit des affaires'],['family','Famille et statut personnel'],['property','Immobilier et foncier'],['admin','Administratif et fiscal'],['criminal','Pénal'],['other','Autre']],
     s_jo:'Journal officiel', s_pg:'Page', pdf_loading:'Chargement du PDF officiel…', pdf_noloc:'Passage non repéré automatiquement : la page {n} est affichée.', pdf_cors:'Affichage simplifié : la visionneuse n’a pas pu se charger (connexion internet ?), le surlignage est donc indisponible.', pdf_err:'Impossible de charger ce PDF : le serveur ne l’a pas trouvé, ni sur joradp.dz.', s_sum:'Passage (résumé)', s_copy:'Copier la citation', s_copied:'Copié ✓',
-    kb:'Ko', mb:'Mo', err_type:'Format non pris en charge : PDF ou Word uniquement.', err_size:'Fichier trop volumineux (20 Mo maximum).', uploading:'Envoi…',
+    kb:'Ko', mb:'Mo', err_type:'Format non pris en charge : PDF, Word ou image (PNG, JPG, WEBP, TIFF).', err_size:'Fichier trop volumineux (20 Mo maximum).', uploading:'Envoi…',
     chips:['Quels sont mes droits en cas de licenciement ?','Comment créer une SARL en Algérie ?','Quelles sont les clauses obligatoires d’un contrat de bail ?','Quel est le délai pour faire appel d’un jugement ?'],
     listen:'Je vous écoute…', help:'Guide d’utilisation', next:'Suivant', skip:'Passer', done:'Compris',
     tour:[
       ['Votre langue','Passez du français à l’arabe à tout moment : l’interface s’adapte instantanément.'],
-      ['Joignez un document judiciaire','Utilisez ce bouton pour ajouter un document juridique ou judiciaire (PDF ou Word) à faire vérifier.'],
+      ['Joignez ou scannez un document','Ajoutez un PDF, Word ou photo, ou utilisez Scanner pour numériser un document papier par OCR.'],
       ['Parlez, c’est plus simple','Utilisez le message vocal pour mieux expliquer votre besoin : dictez votre question, elle s’écrit toute seule.'],
       ['Des réponses sourcées','Écrivez votre question ici. Chaque réponse cite le texte et l’article du Journal Officiel, et un clic ouvre la source.']
     ] },
   ar:{ hi:'مرحبًا', q:'ماذا تريد أن تعرف عن القانون الجزائري؟', ph:'اطرح سؤالك…',
-    upload:'إضافة وثيقة (PDF أو Word)', voice:'إملاء صوتي', send:'إرسال',
+    upload:'إضافة وثيقة (PDF أو Word أو صورة)', voice:'إملاء صوتي', send:'إرسال',
+    scan_btn:'مسح ضوئي', scan_title:'مسح وثيقة ضوئيًا (OCR)',
+    scan_sub:'أرفق ملف PDF ممسوحًا ضوئيًا أو صورة وثيقة، أو استعمل الكاميرا لاستخراج النص (عربي / فرنسي).',
+    scan_pick:'اختيار ملف / صورة', scan_cam:'الكاميرا', scan_snap:'التقاط', scan_cam_stop:'إغلاق الكاميرا',
+    scan_run:'استخراج النص (OCR)', scan_busy:'جارٍ استخراج النص…',
+    scan_ok:'تم استخراج النص ({n} صفحة، {c} حرف).', scan_native:'تمت القراءة ({n} صفحة، {c} حرف).',
+    scan_copy:'نسخ', scan_copied:'تم النسخ ✓', scan_insert:'إدراج في السؤال', scan_attach:'إرفاق بالمحادثة',
+    scan_nocam:'الكاميرا غير متاحة أو تم رفض الإذن.',
     foot:'كل إجابة تذكر النص والمادة من الجريدة الرسمية.',
     src:'المصدر الرسمي', s_text:'النص', s_art:'المادة', s_pass:'المقطع', s_page:'ستظهر هنا صفحة الجريدة الرسمية.', s_open:'فتح ملف PDF على joradp.dz',
     demo_ask:'ستظهر الإجابة هنا بلغة السؤال.',
@@ -668,12 +758,12 @@ const T = {
     intents:[['rights','فهم حقوقي والتزاماتي'],['check','التحقق من عقد أو وثيقة'],['draft','تحضير أو صياغة عقد'],['research','إجراء بحث قانوني'],['learn','التعلّم والمراجعة']],
     domains:[['work','قانون العمل'],['business','قانون الأعمال'],['family','الأسرة والأحوال الشخصية'],['property','العقار'],['admin','الإداري والجبائي'],['criminal','الجزائي'],['other','أخرى']],
     s_jo:'الجريدة الرسمية', s_pg:'الصفحة', pdf_loading:'جارٍ تحميل ملف PDF الرسمي…', pdf_noloc:'تعذّر تحديد المقطع تلقائيًا: يتم عرض الصفحة {n}.', pdf_cors:'عرض مبسّط: تعذّر تحميل أداة العرض (الاتصال بالإنترنت؟)، لذلك لا يتوفر التظليل.', pdf_err:'تعذّر تحميل ملف PDF هذا: لم يجده الخادم، ولا على موقع joradp.dz.', s_sum:'المقطع (ملخّص)', s_copy:'نسخ الاستشهاد', s_copied:'تم النسخ ✓',
-    kb:'ك.ب', mb:'م.ب', err_type:'صيغة غير مدعومة: PDF أو Word فقط.', err_size:'الملف كبير جدًا (20 م.ب كحد أقصى).', uploading:'جارٍ الرفع…',
+    kb:'ك.ب', mb:'م.ب', err_type:'صيغة غير مدعومة: PDF أو Word أو صورة (PNG، JPG، WEBP، TIFF).', err_size:'الملف كبير جدًا (20 م.ب كحد أقصى).', uploading:'جارٍ الرفع…',
     chips:['ما هي حقوقي في حالة الفصل من العمل؟','كيف أؤسس شركة ذات مسؤولية محدودة في الجزائر؟','ما هي البنود الإلزامية في عقد الإيجار؟','ما هو أجل الاستئناف ضد حكم قضائي؟'],
     listen:'أنا أستمع إليك…', help:'دليل الاستخدام', next:'التالي', skip:'تخطي', done:'فهمت',
     tour:[
       ['لغتك','بدّل بين الفرنسية والعربية في أي وقت، وتتكيّف الواجهة فورًا.'],
-      ['أرفق وثيقتك القضائية','استعمل هذا الزر لإضافة وثيقة قانونية أو قضائية (PDF أو Word) لفحصها.'],
+      ['أرفق أو امسح وثيقة','استعمل هذا الزر لإرفاق وثيقة (PDF أو Word أو صورة)، أو زر المسح الضوئي لقراءة الوثائق المصوّرة عبر OCR.'],
       ['تحدّث بدل الكتابة','استعمل الرسالة الصوتية لتشرح حاجتك بشكل أفضل: أملِ سؤالك وسيُكتب تلقائيًا.'],
       ['إجابات موثّقة','اكتب سؤالك هنا. كل إجابة تذكر النص والمادة من الجريدة الرسمية، ونقرة واحدة تفتح المصدر.']
     ] }
@@ -743,9 +833,10 @@ input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey &&
 send.onclick = submit;
 
 /* ---------- documents ---------- */
-const OK = /\.(pdf|docx?)$/i, MAX = 20 * 1024 * 1024;
+const OK = /\.(pdf|docx?|png|jpe?g|webp|bmp|tiff?)$/i, IMG_OK = /\.(png|jpe?g|webp|bmp|tiff?)$/i, MAX = 20 * 1024 * 1024;
 const fileIcon = name => {
-  const pdf = /\.pdf$/i.test(name), c = pdf ? '#D64545' : '#2B6CB0', t = pdf ? 'PDF' : 'DOC';
+  const pdf = /\.pdf$/i.test(name), img = IMG_OK.test(name);
+  const c = pdf ? '#D64545' : img ? '#B7791F' : '#2B6CB0', t = pdf ? 'PDF' : img ? 'IMG' : 'DOC';
   return '<span class="ficon" style="--c:' + c + '"><svg viewBox="0 0 30 36" fill="none"><path d="M3 2.5h16l8 8V33a1.5 1.5 0 0 1-1.5 1.5h-22A1.5 1.5 0 0 1 2 33V4A1.5 1.5 0 0 1 3 2.5z" fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M19 2.5v8h8" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><text x="14.5" y="27" text-anchor="middle" font-family="Inter,sans-serif" font-size="8.5" font-weight="700" fill="currentColor">' + t + '</text></svg></span>';
 };
 const fmtSize = n => n < 1048576 ? Math.max(1, Math.round(n / 1024)) + ' ' + T[lang].kb : (n / 1048576).toFixed(1) + ' ' + T[lang].mb;
@@ -794,6 +885,88 @@ const box = $('#composer');
 ['dragenter','dragover'].forEach(ev => box.addEventListener(ev, e => { e.preventDefault(); box.classList.add('drag'); }));
 ['dragleave','drop'].forEach(ev => box.addEventListener(ev, e => { e.preventDefault(); box.classList.remove('drag'); }));
 box.addEventListener('drop', e => addFiles(e.dataTransfer.files));
+
+/* ---------- document scanner & OCR modal ---------- */
+let scanFileObj = null, scanStream = null, scanThumbUrl = '';
+const scanModal = $('#scanModal'), scanVideo = $('#scanVideo');
+function stopScanCam(){
+  if (scanStream){ scanStream.getTracks().forEach(t => t.stop()); scanStream = null; }
+  scanVideo.srcObject = null; $('#scanCamBox').hidden = true;
+}
+function openScanModal(){ scanModal.classList.add('on'); }
+function closeScanModal(){ stopScanCam(); scanModal.classList.remove('on'); }
+function setScanCandidate(f){
+  if (!f) return;
+  if (!OK.test(f.name)){ $('#scanStat').className = 'sstat err'; $('#scanStat').textContent = T[lang].err_type; return; }
+  if (f.size > MAX){ $('#scanStat').className = 'sstat err'; $('#scanStat').textContent = T[lang].err_size; return; }
+  scanFileObj = f;
+  if (scanThumbUrl){ URL.revokeObjectURL(scanThumbUrl); scanThumbUrl = ''; }
+  const th = $('#scanThumb');
+  if (IMG_OK.test(f.name)){ scanThumbUrl = URL.createObjectURL(f); th.src = scanThumbUrl; th.hidden = false; }
+  else { th.removeAttribute('src'); th.hidden = true; }
+  $('#scanName').textContent = f.name; $('#scanMeta').textContent = fmtSize(f.size);
+  $('#scanPrev').hidden = false; $('#scanAttach').hidden = false;
+  $('#scanText').hidden = true; $('#scanText').value = '';
+  $('#scanCopy').hidden = true; $('#scanInsert').hidden = true;
+  $('#scanStat').className = 'sstat'; $('#scanStat').textContent = '';
+}
+$('#scanBtn').onclick = openScanModal;
+$('#scanClose').onclick = closeScanModal;
+scanModal.onclick = e => { if (e.target === scanModal) closeScanModal(); };
+$('#scanPick').onclick = () => $('#scanFile').click();
+$('#scanFile').onchange = e => { if (e.target.files[0]) setScanCandidate(e.target.files[0]); e.target.value = ''; };
+$('#scanCamBtn').onclick = async () => {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    $('#scanStat').className = 'sstat err'; $('#scanStat').textContent = T[lang].scan_nocam; return;
+  }
+  try{
+    stopScanCam();
+    scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+    scanVideo.srcObject = scanStream; $('#scanCamBox').hidden = false;
+    $('#scanStat').className = 'sstat'; $('#scanStat').textContent = '';
+  }catch(e){ $('#scanStat').className = 'sstat err'; $('#scanStat').textContent = T[lang].scan_nocam; }
+};
+$('#scanCamStop').onclick = stopScanCam;
+$('#scanSnap').onclick = () => {
+  if (!scanVideo.videoWidth) return;
+  const cv = document.createElement('canvas');
+  cv.width = scanVideo.videoWidth; cv.height = scanVideo.videoHeight;
+  cv.getContext('2d').drawImage(scanVideo, 0, 0);
+  cv.toBlob(blob => {
+    if (!blob) return;
+    const f = new File([blob], 'scan-' + Date.now() + '.png', { type: 'image/png' });
+    stopScanCam(); setScanCandidate(f); $('#scanRun').click();
+  }, 'image/png');
+};
+$('#scanRun').onclick = async () => {
+  if (!scanFileObj) return;
+  const btn = $('#scanRun'), st = $('#scanStat');
+  btn.disabled = true; st.className = 'sstat'; st.textContent = T[lang].scan_busy;
+  try{
+    const res = await ocrDocument(scanFileObj);
+    const tpl = res.ocr_used ? T[lang].scan_ok : T[lang].scan_native;
+    st.textContent = tpl.replace('{n}', res.pages).replace('{s}', res.pages > 1 ? 's' : '').replace('{c}', res.chars);
+    const tx = $('#scanText'); tx.value = res.text; tx.hidden = false;
+    $('#scanCopy').hidden = false; $('#scanInsert').hidden = false;
+  }catch(err){ st.className = 'sstat err'; st.textContent = '⚠ ' + err.message; }
+  finally{ btn.disabled = false; }
+};
+$('#scanCopy').onclick = async () => {
+  const b = $('#scanCopy'), txt = $('#scanText').value;
+  if (!txt) return;
+  try{ await navigator.clipboard.writeText(txt); const old = T[lang].scan_copy; b.textContent = T[lang].scan_copied; setTimeout(() => { b.textContent = old; }, 1600); }catch(e){}
+};
+$('#scanInsert').onclick = () => {
+  const txt = $('#scanText').value.trim();
+  if (!txt) return;
+  input.value = input.value.trim() ? input.value.trimEnd() + '\n\n' + txt : txt;
+  input.dispatchEvent(new Event('input'));
+  closeScanModal(); input.focus();
+};
+$('#scanAttach').onclick = () => {
+  if (!scanFileObj) return;
+  addFiles([scanFileObj]); closeScanModal(); input.focus();
+};
 
 /* ---------- voice (live waveform) ---------- */
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -1198,7 +1371,7 @@ async function openSource(ci, all){
 }
 function closeSrc(){ document.body.classList.remove('src'); V.token++; const f = $('#pdfframe'); f.removeAttribute('src'); f.hidden = true; }
 $('#closeSrc').onclick = closeSrc; $('#scrim').onclick = closeSrc;
-addEventListener('keydown', e => { if (e.key === 'Escape'){ closeSrc(); if (ti >= 0) endTour(); } });
+addEventListener('keydown', e => { if (e.key === 'Escape'){ closeSrc(); closeScanModal(); if (ti >= 0) endTour(); } });
 
 
 /* ---------- account, onboarding, greeting ---------- */

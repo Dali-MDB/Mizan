@@ -30,6 +30,7 @@ from mizan_api.schemas import (
     DocumentExport,
     ExportRequest,
     FlagReview,
+    OcrResult,
     Profile,
     ReportRequest,
     ReportUpdate,
@@ -39,7 +40,7 @@ from mizan_api.schemas import (
 )
 from mizan_api.security import check_password, hash_password, make_token, read_token
 from mizan_api.settings import Settings
-from mizan_api.workbench import DOCUMENT_TYPES, NotReady, Workbench, is_security_refusal, tone_line
+from mizan_api.workbench import DOCUMENT_TYPES, NotReady, ScanRejected, ScanUnreadable, Workbench, is_security_refusal, tone_line
 
 log = logging.getLogger(__name__)
 bearer = HTTPBearer(auto_error=False)
@@ -201,13 +202,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         (the last 4 are used), so that a follow-up question is understood."""
         files = files or []
         if not question.strip() and not files:
-            raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "a question or a document is required")
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "a question or a document is required")
         if len(files) > settings.max_files:
-            raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, f"at most {settings.max_files} documents")
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, f"at most {settings.max_files} documents")
         documents = []
         for f in files:
             if Path(f.filename or "").suffix.lower() not in DOCUMENT_TYPES:
-                raise HTTPException(status.HTTP_415_UNSUPPORTED_MEDIA_TYPE, "documents must be PDF or Word (.docx)")
+                raise HTTPException(
+                    status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
+                    "documents must be PDF, Word (.docx), or an image (PNG, JPG, WEBP, BMP, TIFF)",
+                )
             data = await f.read(settings.max_file_mb * 1024 * 1024 + 1)
             if len(data) > settings.max_file_mb * 1024 * 1024:
                 raise HTTPException(status.HTTP_413_CONTENT_TOO_LARGE, f"documents are limited to {settings.max_file_mb} MB")
@@ -220,6 +224,28 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, str(exc)) from None
         background.add_task(moderate, user.id, answer.asked or question.strip(), lang, answer, client_ip(request))
         return answer
+
+    @app.post("/api/ocr")
+    async def scan_document(_: Me, file: UploadFile = File(...)) -> OcrResult:
+        """Scan a document (image or PDF) and return its extracted OCR text."""
+        if Path(file.filename or "").suffix.lower() not in DOCUMENT_TYPES:
+            raise HTTPException(
+                status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
+                "documents must be PDF, Word (.docx), or an image (PNG, JPG, WEBP, BMP, TIFF)",
+            )
+        data = await file.read(settings.max_file_mb * 1024 * 1024 + 1)
+        if len(data) > settings.max_file_mb * 1024 * 1024:
+            raise HTTPException(status.HTTP_413_CONTENT_TOO_LARGE, f"documents are limited to {settings.max_file_mb} MB")
+        if not data:
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "empty file")
+        try:
+            return await workbench.ocr(file.filename or "document", data)
+        except NotReady as exc:
+            raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, str(exc)) from None
+        except ScanRejected as exc:
+            raise HTTPException(status.HTTP_400_BAD_REQUEST, str(exc)) from None
+        except ScanUnreadable as exc:
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(exc)) from None
 
     @app.get("/api/trends")
     async def trends(_: Me, lang: str = "fr") -> dict[str, object]:

@@ -37,7 +37,7 @@ from wb.guardrails import check_input
 from wb.llm import LLMUnavailable
 from wb.output import result_to_answer
 from wb.rag_client import RAGUnavailable
-from wb.tools import ToolCallLimitExceeded
+from wb.tools import AttachmentSecurityError, ToolCallLimitExceeded
 
 log = logging.getLogger(__name__)
 REJECTED_ANSWER_CHARS = 1500                 # how much of a rejected answer the trace keeps
@@ -204,6 +204,8 @@ def _unaddressed(result: ExecutorResult, feedback: Feedback | None) -> list[Issu
 async def _executor_step(coro: Any, timeout_s: float) -> ExecutorResult:
     try:
         return await asyncio.wait_for(coro, timeout=timeout_s)
+    except AttachmentSecurityError as exc:
+        raise _Fail("SECURITY_REFUSAL", str(exc)) from exc
     except ToolCallLimitExceeded as exc:
         raise _Fail("EXECUTOR_LIMIT", str(exc)) from exc
     except LLMUnavailable as exc:

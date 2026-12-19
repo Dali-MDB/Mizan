@@ -19,14 +19,14 @@ from typing import Any
 from mizan_api.followup import Condenser, Turn
 from mizan_api.insights import DemoTopics, Suggester, TopicClassifier
 from mizan_api.moderation import Classifier, DemoClassifier
-from mizan_api.schemas import SourceCitation, WorkbenchAnswer
+from mizan_api.schemas import OcrResult, SourceCitation, WorkbenchAnswer
 from mizan_api.settings import REPO
 
 sys.path.insert(0, str(REPO / "legal-workbench"))
 
 log = logging.getLogger(__name__)
 
-DOCUMENT_TYPES = (".pdf", ".docx")
+DOCUMENT_TYPES = (".pdf", ".docx", ".png", ".jpg", ".jpeg", ".webp", ".bmp", ".tif", ".tiff")
 DEFAULT_CHECK = {"fr": "Vérifiez ce document au regard de la législation algérienne.",
                  "ar": "تحقق من مطابقة هذه الوثيقة للتشريع الجزائري."}
 _PASSAGE = re.compile(r"^(JO-(FR|AR)-(\d{4})-(\d{3})-T\d+)(?:-(.+?))?(?:-P\d+)?$")
@@ -81,11 +81,20 @@ class NotReady(Exception):
     pass
 
 
+class ScanRejected(Exception):
+    pass
+
+
+class ScanUnreadable(Exception):
+    pass
+
+
 class Workbench:
     def __init__(self, mode: str, config_path: Path) -> None:
         self.mode, self.config_path = mode, config_path
         self.cfg: dict[str, Any] | None = None
         self.deps: Any = None
+        self.llm: Any = None
         self.condenser: Condenser | None = None       # follow-ups; None in mock mode (asked as they come)
         self.classifier: Any = None                   # moderation: the fast model, or a demo rule in mock mode
         self.topics: Any = DemoTopics()               # the legal domain of a question (fast model in real mode)
@@ -110,6 +119,7 @@ class Workbench:
                 from wb.llm import make_llm
 
                 llm = make_llm(self.cfg)
+                self.llm = llm
                 self.condenser = Condenser(llm, self.cfg["llm"]["fast_model"])
                 self.classifier = Classifier(llm, self.cfg["llm"]["fast_model"])
                 self.topics = TopicClassifier(llm, self.cfg["llm"]["fast_model"])
@@ -120,6 +130,84 @@ class Workbench:
         except Exception as exc:                        # the API still serves accounts without it
             self.error = f"{type(exc).__name__}: {exc}"
             log.exception("workbench failed to start")
+
+    async def ocr(self, filename: str, data: bytes) -> OcrResult:
+        """Extract text from a scanned document (image or PDF) or native PDF/DOCX."""
+        if not self.ready or self.cfg is None:
+            raise NotReady(self.error or "the workbench is still loading")
+        from wb.contracts import Attachment
+        from wb.guardrails import check_attachment, injection_reason
+        from wb.ingest import detect_language
+        from wb.ocr import OCRError, is_image_suffix, ocr_document
+        from wb.tools import ToolError, extract_text
+
+        suffix = Path(filename or "document").suffix.lower()
+        if suffix not in DOCUMENT_TYPES:
+            raise ScanUnreadable(f"unsupported file type {suffix or '?'}")
+        with tempfile.TemporaryDirectory(prefix="mizan-ocr-") as tmp:
+            path = Path(tmp) / f"scan{suffix}"
+            path.write_bytes(data)
+            att = Attachment(field="document", path=path, media_type=suffix, size_bytes=len(data))
+            guard = check_attachment(att, self.cfg["input"])
+            if guard.blocked:
+                if guard.code == "SECURITY_REFUSAL":
+                    raise ScanRejected(guard.reason)
+                raise ScanUnreadable(guard.reason)
+
+            ocr_cfg = self.cfg.get("ocr") or {}
+            ocr_model = str(ocr_cfg.get("model") or self.cfg["llm"]["fast_model"])
+            ocr_used = False
+            pages = 1
+            text = ""
+
+            if is_image_suffix(suffix):
+                ocr_used = True
+                try:
+                    text, pages = await ocr_document(
+                        path, suffix, llm=self.llm, model=ocr_model,
+                        max_pages=int(ocr_cfg.get("max_pages", 20)),
+                        dpi=int(ocr_cfg.get("dpi", 150)),
+                        max_dim=int(ocr_cfg.get("max_image_dim", 1600)),
+                        concurrency=int(ocr_cfg.get("concurrency", 4)),
+                    )
+                except OCRError as exc:
+                    raise ScanUnreadable(str(exc)) from exc
+            else:
+                try:
+                    text = await asyncio.to_thread(extract_text, path, suffix)
+                    if suffix == ".pdf":
+                        from pypdf import PdfReader
+
+                        pages = len(PdfReader(str(path)).pages)
+                except ToolError as exc:
+                    if suffix == ".pdf" and "no text layer" in exc.message and bool(ocr_cfg.get("enabled", True)):
+                        ocr_used = True
+                        try:
+                            text, pages = await ocr_document(
+                                path, suffix, llm=self.llm, model=ocr_model,
+                                max_pages=int(ocr_cfg.get("max_pages", 20)),
+                                dpi=int(ocr_cfg.get("dpi", 150)),
+                                max_dim=int(ocr_cfg.get("max_image_dim", 1600)),
+                                concurrency=int(ocr_cfg.get("concurrency", 4)),
+                            )
+                        except OCRError as ocr_exc:
+                            raise ScanUnreadable(str(ocr_exc)) from ocr_exc
+                    else:
+                        raise ScanUnreadable(exc.message) from exc
+
+            if not text.strip():
+                raise ScanUnreadable("no readable text found in document")
+            if ocr_used and (reason := injection_reason(text)):
+                raise ScanRejected(f"{reason} inside the scanned document")
+            return OcrResult(
+                filename=Path(filename).name,
+                media_type=suffix,
+                pages=pages,
+                ocr_used=ocr_used,
+                language=detect_language(text),
+                text=text,
+                chars=len(text),
+            )
 
     async def ask(self, question: str, files: list[tuple[str, bytes]], lang: str,
                   history: list[Turn] | None = None, style: str = "") -> WorkbenchAnswer:

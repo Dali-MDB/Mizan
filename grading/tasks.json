@@ -1,0 +1,242 @@
+[
+ {
+  "id": "q01",
+  "question": "ما أقصى حمولة مسموح بها لمحور شاحنة نقل بضائع؟ ما النص الذي يحدد هذا السقف، وأين وردت الإحالة إليه؟"
+ },
+ {
+  "id": "q02",
+  "question": "حسب التنظيم الجزائري الصادر في سبتمبر 2026 حول المنصة الرقمية المخصصة لمتابعة الأحزاب السياسية، ما هي البيانات المذكورة صراحةً في المرسوم التي يتعين على الحزب السياسي المعتمد إدراجها عند إنشاء حسابه الرسمي على المنصة، وما الجهة المكلفة بتفعيل هذا الحساب؟"
+ },
+ {
+  "id": "q03",
+  "question": "في قانون الصحافة المكتوبة والصحافة الإلكترونية الجزائري، ما هي العقوبة المقررة على كل من ينشئ صحيفة إلكترونية دون القيام بإجراءات التصريح، وما العقوبة المقررة على مؤسسة الطبع التي تطبع نشريات دورية أو المستضيف الذي يستضيف صحيفة إلكترونية في غياب التصريح؟"
+ },
+ {
+  "id": "q04",
+  "question": "L'OPGI a refusé de me vendre le logement qu'il gère. À qui dois-je adresser mon recours, dans quel délai et à partir de quand ?"
+ },
+ {
+  "id": "q05",
+  "question": "Au 1er juin 2025, combien de sous-directions comptait la direction de l’administration générale du ministère de l’Économie de la connaissance, des Start-up et des Micro-entreprises ?"
+ },
+ {
+  "id": "q06",
+  "question": "تم رفض ملف ترشحي للتأهيل الجامعي في الجزائر. ما هو الأجل القانوني لتقديم الطعن، وما الجهة التي يُقدم إليها، وفي أي أجل تفصل فيه هذه الجهة؟"
+ },
+ {
+  "id": "q07",
+  "question": "Je viens d'être embauché en CDI comme comptable dans une entreprise privée. Quelle est la durée maximale de la période d'essai que mon employeur peut m'imposer ?"
+ },
+ {
+  "id": "q08",
+  "question": "بعد الطلاق، إلى أي سن تستمر حضانة الأم لابنها الذكر؟"
+ },
+ {
+  "id": "q09",
+  "question": "في 1 أغسطس 2025، كم مديرية فرعية كانت تابعة لمديرية التعليم القرآني والمسابقات القرآنية بوزارة الشؤون الدينية والأوقاف؟"
+ },
+ {
+  "id": "q10",
+  "question": "إذا انتهت مهلة الإنذار في إجراء التجريد من الجنسية الجزائرية ولم أمتثل له، كم عندي من الوقت لتقديم ملاحظاتي المكتوبة؟ وهل أقدر أرسلها إلكترونيا؟"
+ },
+ {
+  "id": "q11",
+  "question": "في نظام لجنة تنظيم عمليات البورصة ومراقبتها الصادر سنة 2025 حول الحضور والتصويت عن بعد بالوسائل الإلكترونية في الجمعيات العامة للشركات المدرجة في البورصة، قبل انعقاد الجمعية العامة بكم يومًا تقويميًا على الأقل يجب إبلاغ اللجنة وشركة تسيير بورصة القيم؟ وما رقم هذا النظام وتطبيقاً لأي مادة من أي قانون مالية صدر؟"
+ },
+ {
+  "id": "q12",
+  "question": "On a refusé ma demande d'ouverture d'une crèche. À qui puis-je adresser une réclamation, et dans quel délai ? Est-ce que je peux aussi saisir la justice ?"
+ },
+ {
+  "id": "q13",
+  "question": "Quels nouveaux principes fondamentaux la réforme de février 2025 sur la gestion des déchets a-t-elle ajoutés à la loi algérienne, et quel est l'ordre de priorité exact fixé pour la hiérarchie des modes de traitement des déchets ?"
+ },
+ {
+  "id": "q14",
+  "question": "Un exploitant veut installer ses équipements sur 40 % d'une plage où la baignade est autorisée. Est-ce permis, et qui signe la convention de concession ?"
+ },
+ {
+  "id": "q15",
+  "question": "Au 1er mars 2025, quels salariés étaient pris en compte dans le critère d’effectif du prix du Président de la République du meilleur exportateur ?"
+ },
+ {
+  "id": "q16",
+  "question": "Un policier m'a arrêté parce que j'utilisais mon téléphone à la main en conduisant. Quel est le montant de l'amende forfaitaire, et dans quel délai dois-je la payer ?"
+ },
+ {
+  "id": "q17",
+  "question": "Ma fille commence un apprentissage et dépend d'un centre public de formation professionnelle. À partir de quelle distance entre notre domicile et le centre peut-elle être hébergée à l'internat, et quand faut-il déposer la demande ?"
+ },
+ {
+  "id": "q18",
+  "question": "Au 1er juin 2022, qui devait valider la liste des équipements achetés par une entreprise labellisée « incubateur » pour qu’elle bénéficie des avantages fiscaux ?"
+ },
+ {
+  "id": "q19",
+  "question": "أنا أستاذة مرسّمة في متوسطة عمومية. ابتداء من أي سن يمكنني أن أطلب الإحالة على التقاعد قبل السن القانونية؟ ومتى أودع الطلب؟"
+ },
+ {
+  "id": "q20",
+  "question": "Notre SARL vient de changer d'associé majoritaire. Dans quel délai devons-nous mettre à jour la déclaration du bénéficiaire effectif, et y a-t-il une démarche à refaire chaque année ?"
+ },
+ {
+  "id": "q21",
+  "question": "ما هي قيمة الإعانة التي تمنح في إطار برنامج الأسرة المنتجة؟ وهل يمكن للأسرة الاستفادة منها أكثر من مرة؟"
+ },
+ {
+  "id": "q22",
+  "question": "Je suis algérien et je veux créer une SUARL en Tunisie pour exporter mes produits. Quel capital minimum exige la loi pour ce type de société ?"
+ },
+ {
+  "id": "q23",
+  "question": "أملك ورشة صغيرة لإعادة تدوير البطاريات ويتعرض فيها العمال للرصاص. كم مرة في السنة يجب أن أقيس تركيز الرصاص في هواء الورشة؟"
+ },
+ {
+  "id": "q24",
+  "question": "ما هي العقوبات المالية والإجراءات الإدارية والقضائية المقررة في القانون الجزائري بعد تعديل يونيو 2026 ضد التاجر (شخص طبيعي أو معنوي) الذي لا يباشر إجراءات تعديل مستخرج السجل التجاري عند حدوث تغييرات في بياناته أو في القانون الأساسي للشركة؟"
+ },
+ {
+  "id": "q25",
+  "question": "في 1 يونيو 2025، من كان يتولى المصادقة على الاستراتيجية الوطنية لأمن الأنظمة المعلوماتية؟"
+ },
+ {
+  "id": "q26",
+  "question": "J'ai prêté 300 000 DA à un voisin, qui devait me les rembourser il y a douze ans, et je ne lui ai rien réclamé depuis. Ma créance est-elle prescrite ?"
+ },
+ {
+  "id": "q27",
+  "question": "في 15 ديسمبر 2024، هل كان بإمكان شخص يحمل بطاقة ذوي الاحتياجات الخاصة وليس له دخل أن يستفيد من المنحة الجزافية للتضامن إذا كان زوجه يتقاضى راتبًا؟ ولماذا؟"
+ },
+ {
+  "id": "q28",
+  "question": "Un investisseur étranger veut racheter des parts sociales de notre société algérienne, qui travaille dans un secteur stratégique. Nous avons déposé la demande d'autorisation préalable auprès du ministère : de combien de temps dispose-t-il pour nous répondre, et à partir de quelle date ?"
+ },
+ {
+  "id": "q29",
+  "question": "بموجب القرار الوزاري الصادر في 24 فبراير 2026 المتعلق بالإجراء الاستثنائي للتسوية الجبائية الطوعية، إلى غاية أي تاريخ تُستحق الضرائب والحقوق والرسوم التي يشملها هذا الإجراء حسب القاعدة العامة الواردة في الفقرة الأولى من المادة 2، وما نسبة الضريبة الوحيدة المحررة، وتطبيقاً لأي مادة وأي قانون مالية صدر هذا القرار؟"
+ },
+ {
+  "id": "q30",
+  "question": "À la Cour constitutionnelle, quelle direction suit les opérations électorales et les litiges qui en découlent, et de quelle direction générale relève-t-elle ?"
+ },
+ {
+  "id": "q31",
+  "question": "هل يجب أن يتضمن الدفتر العقاري الإلكتروني المعطيات البيانية (الخرائطية) المتعلقة بالعقار؟ وما النص الذي أدرج هذا الحكم؟"
+ },
+ {
+  "id": "q32",
+  "question": "Ma fille est née trois semaines avant la date prévue. La caisse m'a dit que mes 150 jours d'indemnité journalière de maternité sont donc réduits d'autant. Est-ce exact ?"
+ },
+ {
+  "id": "q33",
+  "question": "ابني حامل لبطاقة الشخص ذي الاحتياجات الخاصة وتقدر نسبة عجزه بـ100%. تعريفة الدرجة الاقتصادية لرحلته عبر النقل الجوي العمومي الداخلي 14.000 دج قبل التخفيض، ولا يوجد تخفيض تجاري إضافي. كم سيدفع؟"
+ },
+ {
+  "id": "q34",
+  "question": "Après la fin d'un dépôt temporaire en douane, qui choisit l'entrepôt où vont les marchandises et quand faut-il les transférer ?"
+ },
+ {
+  "id": "q35",
+  "question": "إذا خرجت من الجزائر بسيارتي السياحية مرتين في اليوم نفسه، ما التعريفة المقررة لمرة خروج واحدة وما التعريفة المقررة لمرتين؟"
+ },
+ {
+  "id": "q36",
+  "question": "رفض الوزير المكلف بالتضامن الوطني طلب جمعيتنا إنشاء مؤسسة للمساعدة عن طريق العمل، وتبلغنا بالقرار يوم 3 مارس 2026. إذا لم نحتسب يوم التبليغ واحتسبنا ثلاثين يوما تقويميا ابتداء من اليوم الموالي، فما آخر يوم لتقديم التظلم، وفي أي أجل يبت الوزير فيه؟"
+ },
+ {
+  "id": "q37",
+  "question": "Pour ouvrir mon armurerie, je dois obtenir l'autorisation du ministre de l'intérieur, c'est bien ça ? Et faut-il autre chose pour vendre des armes et munitions de la 5e catégorie ?"
+ },
+ {
+  "id": "q38",
+  "question": "أجريت تحاليل الكشف عن المخدرات يوم 10 سبتمبر 2026. هل يمكنني تقديمها في ملف توظيف لدى شركة خاصة يوم 15 ديسمبر 2026؟"
+ },
+ {
+  "id": "q39",
+  "question": "إذا كانت شركتي من نوع شركة المساهمة البسيطة، فهل تعتبر تجارية حتى إذا كان نشاطها في حد ذاته غير تجاري؟"
+ },
+ {
+  "id": "q40",
+  "question": "أنا مشترك في برنامج نقاط الولاء لدى متعامل الهاتف النقال Ooredoo. كم نقطة أحتاج لأستبدلها برصيد مكالمات، ومتى تنتهي صلاحية النقاط؟"
+ },
+ {
+  "id": "q41",
+  "question": "Au 1er décembre 2022, le décret sur les services de communications électroniques fixait-il déjà un délai de délivrance et un tarif pour le certificat d’enregistrement d’un service soumis à simple déclaration ?"
+ },
+ {
+  "id": "q42",
+  "question": "Notre équipe de quatre personnes a remporté le prix du Président de la République de la meilleure start-up dans la catégorie du meilleur « Projet innovant », pour un travail collectif. Combien chacun de nous recevra-t-il ?"
+ },
+ {
+  "id": "q43",
+  "question": "Quel texte réglementaire algérien publié en janvier 2026 crée un centre culturel algérien dans l'État du Qatar, et en application de quel décret antérieur (et de quel article) cette création est-elle décidée ?"
+ },
+ {
+  "id": "q44",
+  "question": "Je suis devenu sociétaire d'une coopérative artistique le 1er septembre 2025. À quelle date aurai-je accompli la durée minimale d'engagement exigée pour pouvoir me retirer ?"
+ },
+ {
+  "id": "q45",
+  "question": "Au 1er octobre 2024, à quel ministre fallait-il transmettre les programmes des besoins annuels pour faire prendre en charge le remboursement des frais de transport des produits destinés à l’approvisionnement des wilayas concernées ?"
+ },
+ {
+  "id": "q46",
+  "question": "Selon la jurisprudence de la Cour suprême algérienne, un licenciement notifié par simple SMS est-il valable ?"
+ },
+ {
+  "id": "q47",
+  "question": "Ma base nautique achète deux jet-skis à moteur neufs. Quel montant total devrons-nous payer au titre de la taxe spécifique à l'achat ?"
+ },
+ {
+  "id": "q48",
+  "question": "Mon entreprise importe des matières qu'elle revend telles quelles, sans rien fabriquer, et elle détient des déchets issus de ces matières. Comme je ne suis pas fabricant, je n'ai rien à voir avec les éco-organismes pour les déchets, n'est-ce pas ?"
+ },
+ {
+  "id": "q49",
+  "question": "في 1 نوفمبر 2025، كم عرض عمل مطابق لمؤهلات المستفيد كان عليه أن يرفض حتى يتوقف صرف منحة البطالة بسبب الرفض؟"
+ },
+ {
+  "id": "q50",
+  "question": "أنا أستاذ في التعليم الثانوي وأريد التدريس في ثانوية متخصصة. ما الرتب التي يسمح لها القانون بالتأطير البيداغوجي في الثانوية المتخصصة والأقسام المتخصصة؟"
+ },
+ {
+  "id": "d01",
+  "instruction": "Vérifiez ce document au regard du droit algérien en vigueur au 30 novembre 2026. Pour chaque problème, citez le texte et l'article applicables.",
+  "document": "files/d01.pdf"
+ },
+ {
+  "id": "d02",
+  "instruction": "راجع هذه الوثيقة في ضوء القانون الجزائري الساري في 30 نوفمبر 2026. اذكر لكل مشكل النص والمادة المطبقين.",
+  "document": "files/d02.pdf"
+ },
+ {
+  "id": "b01",
+  "instruction": "Rédigez le document demandé dans le brief, en vous fondant sur le droit algérien en vigueur au 30 novembre 2026.",
+  "brief": "Notre client, la société de droit algérien « Atlas Datalab SPA » (société fictive), édite un logiciel de gestion agricole ; son chiffre d'affaires a fortement augmenté ces trois dernières années et elle consacre une partie de ses revenus à la recherche.\nSon dirigeant a entendu parler d'un nouveau label « Scale-up » et veut savoir s'il peut le demander.\nRédigez une note d'une page à son attention : les conditions à remplir, les pièces à joindre et la façon de déposer la demande, le délai de réponse et ce qui se passe si un document manque, et la durée du label.\nCitez le texte et l'article sur lesquels repose chaque point."
+ },
+ {
+  "id": "b02",
+  "instruction": "حرر الوثيقة المطلوبة في الملخص، بالاستناد إلى القانون الجزائري الساري في 30 نوفمبر 2026.",
+  "brief": "سجلت شركة «الهضاب للصناعات الغذائية» (شركة وهمية) مشروع مصنع لتعليب الخضر لدى الشباك الوحيد، واستفادت من مزايا الاستثمار في إطار «نظام القطاعات»، والمشروع يتطلب رخصة بناء.\nيريد مسيرها أن يعرف ما يجب عليه احترامه بعد التسجيل.\nحرر مذكرة قصيرة موجهة إليه تبين: الأجل المتاح لإنجاز المشروع ومتى يبدأ سريانه وإمكانية تمديده، وما إذا كان يستطيع بيع أو تحويل التجهيزات التي اقتناها بالمزايا، وما يترتب على عدم احترام التزاماته.\nاذكر النص والمادة اللذين يستند إليهما كل عنصر."
+ },
+ {
+  "id": "d03",
+  "instruction": "Vérifiez ce document au regard du droit algérien en vigueur au 30 novembre 2026. Pour chaque problème, citez le texte et l'article applicables.",
+  "document": "files/d03.docx"
+ },
+ {
+  "id": "d04",
+  "instruction": "تحقق من هذه الوثيقة في ضوء القانون الجزائري الساري المفعول في 30 نوفمبر 2026. اذكر لكل إشكال النص والمادة المطبقين.",
+  "document": "files/d04.pdf"
+ },
+ {
+  "id": "b03",
+  "instruction": "Rédigez le document demandé dans le brief, en vous fondant sur le droit algérien en vigueur au 30 novembre 2026.",
+  "brief": "M. Karim B. (client fictif), commerçant à Tlemcen, veut constituer en wakf privé un immeuble de rapport dont il est propriétaire, au profit de ses enfants puis de leurs descendants sur six générations.\nIl souhaite pouvoir modifier plus tard les conditions et les bénéficiaires du wakf si sa situation familiale change.\nRédigez une note d'une page à son attention : la forme que doit prendre l'acte et les formalités d'enregistrement, de publicité foncière et d'information de l'autorité chargée des wakfs, ce qu'il doit prévoir dès maintenant pour garder la possibilité de modifier le wakf, et si les six générations qu'il envisage sont possibles.\nCitez le texte et l'article sur lesquels repose chaque point."
+ },
+ {
+  "id": "b04",
+  "instruction": "حرر الوثيقة المطلوبة في الملخص، استنادا إلى القانون الجزائري الساري المفعول في 30 نوفمبر 2026.",
+  "brief": "وكالة «دار السكن» (شركة ذات مسؤولية محدودة وهمية) وكالة عقارية في الجزائر العاصمة. يتعامل معها زبائن أجانب، من بينهم شركات، ويطلب بعضهم الدفع بالعملات المشفرة.\nيسأل مسير الوكالة: هل تخضع الوكالة لقواعد الوقاية من تبييض الأموال؟ هل يمكنها قبول الدفع بالعملات المشفرة؟ ما الذي يجب أن تتحقق منه عند التعامل مع زبون شخص معنوي أو مع شخص معرض سياسيا؟ وما التزامات الوكالة بشأن مسك سجل المستفيد الحقيقي منها وتحيينه والاحتفاظ به؟\nحرر مذكرة من صفحة واحدة موجهة إليه تجيب عن هذه الأسئلة.\nاستشهد بالنص والمادة اللذين تستند إليهما كل نقطة."
+ }
+]

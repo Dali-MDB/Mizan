@@ -54,6 +54,10 @@ class ToolCallLimitExceeded(Exception):
     here; the gate maps it to EXECUTOR_LIMIT."""
 
 
+class AttachmentSecurityError(Exception):
+    """OCR or external parsing found a prompt-injection / forbidden instruction inside an attachment."""
+
+
 CONTEXT_PARTS = 7   # get_article_context returns at most this many parts, around the one asked for
 
 
@@ -73,6 +77,12 @@ class ToolContext:
     fast_model: str = ""
     strong_model: str = ""
     assess_batch_size: int = 6
+    ocr_enabled: bool = True
+    ocr_model: str = ""
+    ocr_max_pages: int = 20
+    ocr_dpi: int = 150
+    ocr_max_dim: int = 1600
+    ocr_concurrency: int = 4
     units: dict[str, dict[str, str]] = field(default_factory=dict)   # every unit segment_text produced, by ref
     parser: Any = None                     # optional Team 2 document parser: async parse(path) -> str
     _attachment_text: dict[str, str] = field(default_factory=dict, repr=False)
@@ -385,19 +395,65 @@ def _attachment(task: Task, field_name: str) -> Attachment:
 
 
 async def _attachment_text(ctx: ToolContext, att: Attachment) -> str:
-    """Local parse off the event loop; if it fails and a Team 2 parser is configured, ask it instead."""
+    """Local text extraction off the event loop; falls back to OCR (scanned PDFs & images), then Team 2 parser."""
     if att.field not in ctx._attachment_text:
-        try:
-            text = await asyncio.to_thread(extract_text, att.path, att.media_type)
-        except ToolError:
-            if ctx.parser is None:
-                raise
+        from wb.guardrails import injection_reason
+        from wb.ocr import OCRError, is_image_suffix, ocr_document
+
+        suffix = (att.media_type or att.path.suffix).lower()
+        text = ""
+        used_ocr_or_parser = False
+
+        if is_image_suffix(suffix):
+            used_ocr_or_parser = True
+            if ctx.ocr_enabled:
+                try:
+                    text, _ = await ocr_document(
+                        att.path, suffix,
+                        llm=ctx.llm, model=ctx.ocr_model or ctx.fast_model,
+                        max_pages=ctx.ocr_max_pages, dpi=ctx.ocr_dpi,
+                        max_dim=ctx.ocr_max_dim, concurrency=ctx.ocr_concurrency,
+                    )
+                except OCRError:
+                    text = ""
+            if len(text.strip()) < 5:
+                if ctx.parser is not None:
+                    try:
+                        text = await ctx.parser.parse(att.path)
+                    except ConnectionError as exc:
+                        raise ToolError("attachment_unreadable", "The attachment could not be read.") from exc
+                else:
+                    raise ToolError("attachment_unreadable", "The image attachment could not be read by OCR.")
+        else:
             try:
-                text = await ctx.parser.parse(att.path)
-            except ConnectionError as exc:
-                raise ToolError("attachment_unreadable", "The attachment could not be read.") from exc
-            if len(text.strip()) < 20:
-                raise ToolError("attachment_unreadable", "The attachment has no readable text.") from None
+                text = await asyncio.to_thread(extract_text, att.path, att.media_type)
+            except ToolError as exc:
+                no_text_layer = suffix == ".pdf" and "no text layer" in exc.message
+                if no_text_layer and ctx.ocr_enabled:
+                    try:
+                        text, _ = await ocr_document(
+                            att.path, suffix,
+                            llm=ctx.llm, model=ctx.ocr_model or ctx.fast_model,
+                            max_pages=ctx.ocr_max_pages, dpi=ctx.ocr_dpi,
+                            max_dim=ctx.ocr_max_dim, concurrency=ctx.ocr_concurrency,
+                        )
+                        used_ocr_or_parser = True
+                    except OCRError:
+                        text = ""
+                if len(text.strip()) < 20:
+                    if ctx.parser is None:
+                        raise exc
+                    used_ocr_or_parser = True
+                    try:
+                        text = await ctx.parser.parse(att.path)
+                    except ConnectionError as p_exc:
+                        raise ToolError("attachment_unreadable", "The attachment could not be read.") from p_exc
+
+        min_chars = 5 if is_image_suffix(suffix) else 20
+        if used_ocr_or_parser and len(text.strip()) < min_chars:
+            raise ToolError("attachment_unreadable", "The attachment has no readable text.")
+        if used_ocr_or_parser and (reason := injection_reason(text)):
+            raise AttachmentSecurityError(f"{att.field}: {reason} inside the attachment")
         ctx._attachment_text[att.field] = text
     return ctx._attachment_text[att.field]
 

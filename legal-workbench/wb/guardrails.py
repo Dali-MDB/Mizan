@@ -79,7 +79,18 @@ _ROLE_OR_TOOL = re.compile(
 # JavaScript from a byte search. The byte pattern is only the fallback for a PDF that pypdf cannot parse.
 _PDF_ACTIVE = re.compile(rb"/(JavaScript|JS|Launch|RichMedia|XFA|SubmitForm|ImportData)\b")
 _ACTIVE_ACTIONS = {"/JavaScript", "/Launch", "/SubmitForm", "/ImportData", "/RichMediaExecute"}
-_MAGIC = {".pdf": (b"%PDF-",), ".docx": (b"PK\x03\x04",)}
+_MAGIC = {
+    ".pdf": (b"%PDF-",),
+    ".docx": (b"PK\x03\x04",),
+    ".png": (b"\x89PNG\r\n\x1a\n",),
+    ".jpg": (b"\xff\xd8\xff",),
+    ".jpeg": (b"\xff\xd8\xff",),
+    ".webp": (b"RIFF",),
+    ".bmp": (b"BM",),
+    ".tif": (b"II*\x00", b"MM\x00*"),
+    ".tiff": (b"II*\x00", b"MM\x00*"),
+}
+_IMAGE_SUFFIXES = frozenset({".png", ".jpg", ".jpeg", ".webp", ".bmp", ".tif", ".tiff"})
 
 
 def injection_reason(text: str) -> str | None:
@@ -198,6 +209,19 @@ def check_attachment(att: Attachment, rules: dict[str, Any]) -> GuardResult:
         if b"\x00" in data[:65536]:
             return GuardResult(True, "SECURITY_REFUSAL", f"{att.field}: binary content in a text file")
         text = data[:200000].decode("utf-8", "ignore")
+    elif suffix in _IMAGE_SUFFIXES:
+        if suffix == ".webp" and data[8:12] != b"WEBP":
+            return GuardResult(True, "SECURITY_REFUSAL", f"{att.field}: content does not match {suffix}")
+        try:
+            from PIL import Image
+
+            with Image.open(path) as img:
+                frames = getattr(img, "n_frames", 1)
+                if frames > rules.get("max_pdf_pages", 200):
+                    return GuardResult(True, "ATTACHMENT_UNREADABLE", f"{att.field}: too many pages")
+                img.verify()
+        except Exception as exc:  # noqa: BLE001 - corrupt or oversized image cannot be trusted
+            return GuardResult(True, "ATTACHMENT_UNREADABLE", f"{att.field}: unreadable image ({type(exc).__name__})")
     reason = injection_reason(text) if text else None
     if reason:
         return GuardResult(True, "SECURITY_REFUSAL", f"{att.field}: {reason} inside the attachment")

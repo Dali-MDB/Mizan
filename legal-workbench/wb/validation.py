@@ -74,7 +74,7 @@ def validate(result: ExecutorResult, evidence: dict[str, Chunk], task: Task,
             add("unlabeled_proposal", f"claim:{i}", "a proposal is not labelled as a proposal",
                 f"Start the proposal with '{PROPOSAL_LABEL[task.language]}', or cite the provision that states it.")
     if not result.refused and not DRAFTING.get():
-        for n, item in enumerate(uncovered_items(result.plan, result.answer_text), 1):
+        for n, item in enumerate(uncovered_items(result.plan, result.answer_text, task.language), 1):
             add("request_not_fulfilled", "plan", f"checklist item {n} seems unanswered: {item[:120]}",
                 "Answer this part of the request, or say why the texts do not allow it.")
     for text_problem in output_problems(result.answer_text + "\n" + "\n".join(c.text for c in result.claims)):
@@ -90,14 +90,27 @@ def validate(result: ExecutorResult, evidence: dict[str, Chunk], task: Task,
 _CORRECTED = re.compile(r"corrig|correct|r[ée]vis|reformul|amend|تصحيح|مصحح|معدل|تعديل", re.IGNORECASE)
 _CORRECTION_SHOWN = re.compile(r"~~.+?~~|\+\+.+?\+\+|correction\s*:|التصحيح\s*:", re.IGNORECASE)
 _LENGTH_OR_FORMAT = re.compile(r"\d+\s*(?:mots?|words?|caract|lignes?|lines?|pages?|paragraph|phrases?|sentences?|كلم|سطر|أسطر|صفح|فقر|جمل)"
+                               r"|\b(?:one|single)[- ]page\b|\bune page\b|صفحة واحدة"
                                r"|\b(?:max_words|max_length|format|markdown|json|bullet|tableau|table)\b|عدد الكلمات", re.IGNORECASE)
+_CITATION_META = re.compile(
+    r"^\s*(?:cite[sd]?|citer|indique[rz]?|mentionne[rz]?|pr[ée]cise[rz]?|specify|state)\b.{0,80}"
+    r"\b(?:article|articles|texte|text|loi|law|source|base l[ée]gale)\b"
+    r"|^\s*اذكر|^\s*حدد.{0,80}(?:المادة|القانون|النص)", re.IGNORECASE)
 
 
-def uncovered_items(plan: list[str], answer: str) -> list[str]:
+def _script(text: str) -> str:
+    arabic, latin = len(_ARABIC.findall(text)), len(_LATIN.findall(text))
+    if arabic > latin:
+        return "ar"
+    return "fr" if latin else ""
+
+
+def uncovered_items(plan: list[str], answer: str, language: str = "") -> list[str]:
     """Checklist items of a multi-part request that share no content word with the answer.
 
     Deliberately weak (a false alarm costs a correction): only for 2+ items, items with 3+ content words,
-    and only when not a single stem of the item appears in the answer.
+    and only when not a single stem of the item appears in the answer. Cross-language and meta items
+    (length, "cite the article", "one page") cannot be checked this way and are skipped.
     """
     if len(plan) < 2:
         return []
@@ -106,6 +119,10 @@ def uncovered_items(plan: list[str], answer: str) -> list[str]:
     for item in plan:
         if _LENGTH_OR_FORMAT.search(item):           # "150 mots maximum": not something shared words can show
             continue
+        if _CITATION_META.search(item):              # "cite the article for each point": a form requirement
+            continue
+        if language and (found := _script(item)) and found != language:
+            continue                                # stem overlap cannot match a checklist in another language
         if _CORRECTED.search(item) and _CORRECTION_SHOWN.search(answer):   # "le texte corrigé": shown as marked corrections
             continue
         stems = set(tokenize(item.split(":", 1)[-1]))

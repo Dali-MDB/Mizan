@@ -90,7 +90,7 @@ async def test_exhausted_corrections_fail_without_extra_judge_call(store, rag) -
     deps = _deps(store, rag, ["REJECT"] * 5)
     out, trace = await _run(deps)
     assert isinstance(out, TaskError) and out.code == "JUDGE_REJECTION_LIMIT"
-    assert len(deps.judge.calls_for("t1")) == 3                         # 1 run + 2 corrections
+    assert len(deps.judge.calls_for("t1")) == 1 + deps.cfg["gate"]["max_corrections"]
     assert trace.states[-1] == TaskState.FAILED
 
 

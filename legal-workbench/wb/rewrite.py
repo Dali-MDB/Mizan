@@ -25,6 +25,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from wb.contracts import Chunk, Language, RAGClient
 from wb.llm import LANGUAGE_NAMES, ChatClient, LLMError, chat_json, load_prompt, usage_label
 from wb.textnorm import normalize
+from wb.workflows.base import stage
 
 EXAMPLES_PATH = Path(__file__).resolve().parent / "prompts" / "rewrite_examples.json"
 EDITION_LANGUAGE: dict[str, Language] = {"ar": "ar", "fr": "fr", "en": "fr"}   # same mapping as the search
@@ -46,12 +47,15 @@ def numbers(text: str) -> set[str]:
     return {n.lstrip("0") or "0" for n in _NUMBER.findall(text.translate(_ARABIC_DIGITS))}
 
 
+@stage("rewrite")
 class QueryRewriter:
     """Rewrites a query in the style of the Journal Officiel. Shared by every task of a run (cached)."""
 
     def __init__(self, llm: ChatClient, model: str, examples_path: str | Path = EXAMPLES_PATH,
-                 cache_size: int = 512) -> None:
+                 cache_size: int = 512, max_queries: int = MAX_QUERIES,
+                 max_query_chars: int = MAX_QUERY_CHARS, rrf_k: int = RRF_K) -> None:
         self.llm, self.model, self.cache_size = llm, model, cache_size
+        self.max_queries, self.max_query_chars, self.rrf_k = max_queries, max_query_chars, rrf_k
         self.examples: list[dict[str, Any]] = json.loads(Path(examples_path).read_text(encoding="utf-8"))["examples"]
         self._cache: OrderedDict[tuple[str, str], list[str]] = OrderedDict()
         self.stats = {"calls": 0, "failed": 0, "dropped_new_number": 0}
@@ -89,7 +93,7 @@ class QueryRewriter:
         allowed, seen = numbers(query), {normalize(query)}
         kept: list[str] = []
         for text in candidates:
-            text = " ".join(str(text).split())[:MAX_QUERY_CHARS]
+            text = " ".join(str(text).split())[:self.max_query_chars]
             if not text or normalize(text) in seen:
                 continue
             if numbers(text) - allowed:
@@ -97,7 +101,7 @@ class QueryRewriter:
                 continue
             seen.add(normalize(text))
             kept.append(text)
-        return kept[:MAX_QUERIES]
+        return kept[:self.max_queries]
 
 
 def _user(query: str, language: str) -> str:
@@ -105,13 +109,13 @@ def _user(query: str, language: str) -> str:
             "Answer with one JSON object only.")
 
 
-def fuse(result_lists: list[list[Chunk]], top_k: int) -> list[Chunk]:
+def fuse(result_lists: list[list[Chunk]], top_k: int, rrf_k: int = RRF_K) -> list[Chunk]:
     """Reciprocal rank fusion. On equal scores the earlier list wins: the original query is searched first."""
     score: dict[str, float] = {}
     chunks: dict[str, Chunk] = {}
     for results in result_lists:
         for rank, chunk in enumerate(results):
-            score[chunk.id] = score.get(chunk.id, 0.0) + 1.0 / (RRF_K + rank + 1)
+            score[chunk.id] = score.get(chunk.id, 0.0) + 1.0 / (rrf_k + rank + 1)
             chunks.setdefault(chunk.id, chunk)
     return sorted(chunks.values(), key=lambda c: -score[c.id])[:top_k]
 
@@ -129,4 +133,4 @@ class RewritingRAGClient:
         rewrites = await self.rewriter.rewrite(query, language)
         queries = ([query] if self.keep_original or not rewrites else []) + rewrites
         results = await asyncio.gather(*(self.inner.search(q, language, top_k) for q in queries))
-        return fuse(list(results), top_k)
+        return fuse(list(results), top_k, rrf_k=self.rewriter.rrf_k)

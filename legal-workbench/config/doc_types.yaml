@@ -1,0 +1,19 @@
+types:
+  unknown:
+    elements: []
+    query_hints: []
+  employment_contract:
+    elements: [parties, job_title, term, place_of_work, working_hours, remuneration, social_security, termination_notice]
+    query_hints: [obligations of the employer, obligations of the employee, contract term, termination notice]
+  lease:
+    elements: [parties, premises, rent, deposit, term, maintenance, use, termination]
+    query_hints: [lease term, rent, deposit, maintenance obligations, termination notice]
+  company_statutes:
+    elements: [company_name, legal_form, capital, registered_office, purpose, duration, shares, management]
+    query_hints: [mandatory company statutes clauses, capital, management, shares]
+  internal_regulation:
+    elements: [scope, working_hours, leave, discipline, health_and_safety, complaint_procedure]
+    query_hints: [internal regulation mandatory content, working hours, leave, discipline]
+  notice_letter:
+    elements: [sender, recipient, date, subject, facts, requested_action, deadline, signature]
+    query_hints: [notice letter content, written notice, deadline]

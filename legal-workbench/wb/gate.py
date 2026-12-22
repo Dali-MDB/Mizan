@@ -17,6 +17,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from wb import budget, validation
+from wb.confidence import compute_confidence as confidence_signals
 from wb.contracts import (
     ALLOWED_TRANSITIONS,
     Answer,
@@ -38,6 +39,7 @@ from wb.llm import LLMUnavailable
 from wb.output import result_to_answer
 from wb.rag_client import RAGUnavailable
 from wb.tools import AttachmentSecurityError, ToolCallLimitExceeded
+from wb.workflows.confidence import ConfidencePolicy
 
 log = logging.getLogger(__name__)
 REJECTED_ANSWER_CHARS = 1500                 # how much of a rejected answer the trace keeps
@@ -91,6 +93,10 @@ class TaskTrace:
     rejections: list[dict[str, Any]] = field(default_factory=list)  # every rejection: source, issues, the answer
     started_at: float = 0.0
     duration_s: float = 0.0
+    confidence: float | None = None
+    confidence_signals: dict[str, Any] = field(default_factory=dict)
+    stage_events: list[dict[str, Any]] = field(default_factory=list)
+    cost: dict[str, Any] = field(default_factory=dict)
 
 
 class _Fail(Exception):
@@ -141,18 +147,49 @@ async def _process(task: Task, deps: GateDeps, sm: TaskStateMachine, trace: Task
     while True:
         frozen = candidate                         # ExecutorResult is frozen; its hash binds the verdict
         h = frozen.content_hash()
+        pre_verifier_hash = h
         trace.attempts.append(h)
         sm.to(TaskState.VALIDATING)
         units = getattr(session, "units", None)
         issues = deps.validate(frozen, session.evidence, task, units) + _unaddressed(frozen, last_feedback)
 
+        verdict = None
+        claim_policy = ConfidencePolicy(deps.cfg)
+        if not issues and gate.get("claim_verifier"):
+            verification = await _claim_verifier_issues(deps, task, frozen, session.evidence, gate, session)
+            issues, frozen = verification.issues, verification.result
+            if frozen.content_hash() != pre_verifier_hash:
+                h = frozen.content_hash()
+                trace.attempts[-1] = h
+            if issues:
+                feedback = Feedback(source="validation", issues=issues)
         if not issues:
             sm.to(TaskState.PENDING_JUDGMENT)
-            evidence = judge_evidence(frozen, session.evidence, deps.cfg["gate"].get("judge_max_passages", 12))
+            evidence = judge_evidence(frozen, session.evidence, gate.get("judge_max_passages", 12))
             verdict = await _judge_with_retry(deps.judge, task, frozen, h, evidence, gate, trace, units)
             if verdict.decision == "APPROVED" and not verdict.issues and verdict.candidate_hash == h:
+                conf = confidence_signals(frozen, session.evidence, verdict, trace.corrections_used, True)
+                trace.confidence = conf["confidence"]
+                trace.confidence_signals = conf
+                assessment = claim_policy.assess(conf)
+                conf = assessment.signals
+                staged_signals = getattr(session, "confidence_signals", None)
+                if isinstance(staged_signals, dict) and staged_signals:
+                    conf = {**conf, **staged_signals}
+                    conf["confidence"] = staged_signals["confidence"]
+                trace.confidence = float(conf.get("confidence", assessment.score))
+                trace.confidence_signals = conf
+                if assessment.action == "refuse":
+                    raise _Fail("INSUFFICIENT_EVIDENCE", f"confidence {assessment.score} below {claim_policy.refuse_below}")
+                staged_refuse = float(deps.cfg.get("refusal", {}).get("confidence_refuse_below", 0) or 0)
+                if staged_refuse and isinstance(staged_signals, dict) and staged_signals and \
+                        float(conf.get("confidence", 100)) < staged_refuse:
+                    raise _Fail("INSUFFICIENT_EVIDENCE", f"confidence {conf['confidence']} below {staged_refuse}")
                 break                                                 # the ONLY exit towards success
             feedback = Feedback(source="judge", issues=verdict.issues)
+            conf = confidence_signals(frozen, session.evidence, verdict, trace.corrections_used, True)
+            trace.confidence = conf["confidence"]
+            trace.confidence_signals = conf
         else:
             feedback = Feedback(source="validation", issues=issues)
         trace.rejections.append({"source": feedback.source, "refused": frozen.refused,
@@ -217,6 +254,17 @@ async def _executor_step(coro: Any, timeout_s: float) -> ExecutorResult:
     except Exception as exc:
         log.exception("executor failed")
         raise _Fail("EXECUTOR_FAILED", f"{type(exc).__name__}: {exc}") from exc
+
+
+async def _claim_verifier_issues(deps: GateDeps, task: Task, result: ExecutorResult,
+                                  evidence: dict[str, Chunk], gate: dict[str, Any], session: Any = None):
+    """Optional LLM verifier: verifies claims, tries one targeted re-retrieval, and returns issues + patched result."""
+    from wb.workflows.verify import ClaimVerifier
+    verifier = ClaimVerifier(deps.cfg)
+    model = deps.cfg.get("llm", {}).get("fast_model") or getattr(deps.judge, "model", None)
+    rag = getattr(session, "rag", None) or getattr(deps.executor, "rag", None)
+    return await verifier.verify(llm=getattr(deps.executor, "llm", None), model=model, task=task,
+                                 result=result, evidence=evidence, rag=rag)
 
 
 async def _judge_with_retry(judge: Judge, task: Task, result: ExecutorResult, h: str, evidence: list[Chunk],

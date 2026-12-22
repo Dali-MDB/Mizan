@@ -390,3 +390,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     if settings.frontend_dir.is_dir():
         app.mount("/static", StaticFiles(directory=settings.frontend_dir), name="static")
     return app
+
+
+app = create_app()

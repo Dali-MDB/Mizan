@@ -1,0 +1,11 @@
+# Model presets (spec 3.2 / 13). Select with --model-preset or WB_MODEL_PRESET.
+# Values are merged into llm config keys used by this codebase.
+presets:
+  free:
+    executor_model: Qwen/Qwen3.8-27B
+    judge_model: google/gemma-4-31B
+    fast_model: Qwen/Qwen3.5-9B
+  quality:
+    executor_model: Qwen/Qwen3.8-27B
+    judge_model: google/gemma-4-31B
+    fast_model: Qwen/Qwen3.5-9B

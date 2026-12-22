@@ -39,15 +39,23 @@ def main(argv: list[str] | None = None) -> int:
                         help="reuse finished tasks from <output>.checkpoint.jsonl after an interrupted run")
     parser.add_argument("--mode", choices=["real", "mock"], default="real", help="real models, or offline mock")
     parser.add_argument("--config", help="config file (default: config.yaml; competition: config/competition.yaml)")
+    parser.add_argument("--model-preset", "--preset", dest="model_preset",
+                        help="model preset from config/models.yaml (e.g. free, quality)")
+    parser.add_argument("--no-cache", action="store_true", help="disable the staged LLM response cache")
+    parser.add_argument("--export-docx", action="store_true", help="write a .docx for each drafted output")
     args = parser.parse_args(argv)
 
     logging.basicConfig(level=logging.INFO if args.verbose else logging.WARNING,
                         format="%(levelname)s %(name)s: %(message)s")
     try:
-        cfg = load_config(args.config)
+        cfg = load_config(args.config, args.model_preset)
     except (OSError, ValueError) as exc:
         print(f"cannot read config: {exc}", file=sys.stderr)
         return 2
+    if args.no_cache:
+        cfg.setdefault("llm", {})["cache_enabled"] = False
+    if args.export_docx:
+        cfg.setdefault("output", {})["export_docx"] = True
     if args.mode == "mock":
         print("mode: mock (StubExecutor + approving ScriptedJudge) - not for the competition", file=sys.stderr)
         deps = mock_deps(cfg)

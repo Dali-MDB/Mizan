@@ -71,11 +71,11 @@ class UsageMeter:
 
     def report(self) -> list[dict[str, Any]]:
         """One row per (label, model), largest first, then a TOTAL row."""
-        rows = [{"label": label, "model": model, **counts, "total_tokens": counts["prompt_tokens"]
+        rows: list[dict[str, Any]] = [{"label": label, "model": model, **counts, "total_tokens": counts["prompt_tokens"]
                  + counts["completion_tokens"]} for (label, model), counts in self.by_key.items()]
-        rows.sort(key=lambda r: -r["total_tokens"])
-        total = {k: sum(r[k] for r in rows) for k in ("calls", "prompt_tokens", "completion_tokens",
-                                                       "calls_without_usage", "total_tokens")}
+        rows.sort(key=lambda r: -int(r["total_tokens"]))
+        total = {k: sum(int(r[k]) for r in rows) for k in ("calls", "prompt_tokens", "completion_tokens",
+                                                            "calls_without_usage", "total_tokens")}
         return rows + [{"label": "TOTAL", "model": "", **total}]
 
     def reset(self) -> None:

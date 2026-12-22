@@ -161,10 +161,7 @@ def test_sample_ids_and_languages_match_the_contract() -> None:
 
 
 def test_profile_buckets_and_estimate() -> None:
-    import sys
-
-    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
-    from profile_run import profile
+    from scripts.profile_run import profile
 
     cfg = load_config()
     records = [{"task_id": f"t{i}", "duration_s": d, "states": ["COMPLETED"], "tool_calls": [{}] * 3,

@@ -68,7 +68,7 @@ async def llm_segment(ctx: ToolContext, text: str, prefix: str) -> list[dict[str
         return []
     if cuts[0] != 0:
         cuts.insert(0, 0)
-    units = []
+    units: list[dict[str, str]] = []
     for start, end in zip(cuts, cuts[1:] + [len(text)], strict=True):
         body = text[start:end].strip()
         if body:

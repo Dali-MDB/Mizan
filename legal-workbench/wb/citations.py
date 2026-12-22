@@ -5,7 +5,7 @@ Owner: Developer B.
 
 from __future__ import annotations
 
-from wb.contracts import Chunk, Citation, ExecutorResult
+from wb.contracts import Chunk, Citation, ExecutorResult, Language
 
 
 def build_passages(chunk_ids: list[str], evidence: dict[str, Chunk]) -> list[str]:
@@ -32,8 +32,27 @@ def build_citations(chunk_ids: list[str], evidence: dict[str, Chunk]) -> list[Ci
     return list(out.values())
 
 
+def inline_citation(chunk: Chunk, language: Language) -> str:
+    text = chunk.text_type
+    if chunk.text_number:
+        text = f"{text} n° {chunk.text_number}" if language != "ar" else f"{text} رقم {chunk.text_number}"
+    article = ""
+    if chunk.article:
+        article = f"art. {chunk.article}" if language != "ar" else f"المادة {chunk.article}"
+    elif chunk.heading:
+        article = chunk.heading
+    return f"({text}, {article})" if article else f"({text})"
+
+
+def build_citations_for_units(chunk_ids: list[str], evidence: dict[str, Chunk], *,
+                              max_citations: int = 0) -> list[Citation]:
+    citations = build_citations(chunk_ids, evidence)
+    return citations[:max_citations] if max_citations else citations
+
+
 def citations_and_passages(result: ExecutorResult,
-                           evidence: dict[str, Chunk]) -> tuple[list[Citation], list[str]]:
+                            evidence: dict[str, Chunk]) -> tuple[list[Citation], list[str]]:
+
     """What goes into answers.json for an approved result. A refusal cites nothing."""
     if result.refused:
         return [], []

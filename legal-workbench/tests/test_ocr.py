@@ -17,7 +17,7 @@ from wb.judge import ScriptedJudge
 from wb.ocr import ocr_document, render_pdf_pages
 from wb.tools import AttachmentSecurityError, ToolContext, ToolRegistry
 
-from .fakes import FakeLLM, as_json, tool_call, tool_calls
+from .fakes import FakeLLM, as_json
 from .helpers import make_task
 
 CFG = load_config()

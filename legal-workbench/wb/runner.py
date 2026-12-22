@@ -24,11 +24,11 @@ import time
 from collections import Counter
 from dataclasses import dataclass, field, replace
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 from wb.config import load_config
 from wb.contracts import Answer, Task, TaskError, TaskState
-from wb.executor import LLMExecutor, StubExecutor
+from wb.executor import StubExecutor
 from wb.gate import GateDeps, TaskTrace, process
 from wb.guardrails import output_problems
 from wb.ingest import LoadedEntry, load_entries
@@ -37,6 +37,7 @@ from wb.llm import ChatClient, make_llm
 from wb.output import check_answers, error_to_answer, write_answers
 from wb.rag_client import make_rag_client
 from wb.trace import trace_record, write_traces
+from wb.workflows.engine import make_executor
 
 log = logging.getLogger(__name__)
 
@@ -68,7 +69,7 @@ def real_deps(cfg: dict[str, Any], llm: ChatClient | None = None) -> GateDeps:
         rag = RewritingRAGClient(rag, QueryRewriter(llm, cfg["llm"]["fast_model"]))
     judge = LLMJudge(llm, cfg["llm"]["judge_model"], temperature=cfg["llm"].get("temperature_judge", 0.0),
                      chat_format=cfg["executor"].get("answer_format", "plain") == "markdown")
-    return GateDeps(executor=LLMExecutor(store, rag, llm, cfg), judge=judge, cfg=cfg)
+    return GateDeps(executor=make_executor(store, rag, llm, cfg), judge=judge, cfg=cfg)
 
 
 TRANSIENT: frozenset[str] = frozenset({"TIME_BUDGET", "LLM_UNAVAILABLE", "RAG_UNAVAILABLE", "JUDGE_ERROR"})
@@ -101,6 +102,8 @@ async def run_all(tasks_path: str, out_path: str, deps: GateDeps | None = None,
     deps = deps or mock_deps(cfg)
     if deps.deadline is None:
         deps = replace(deps, deadline=deadline)
+    if hasattr(deps.executor, "deadline"):
+        deps.executor.deadline = deadline
     entries = load_entries(tasks_path, cfg)
     semaphore = asyncio.Semaphore(cfg["runner"]["concurrency"])
     traces: dict[str, TaskTrace] = {}
@@ -129,8 +132,8 @@ async def run_all(tasks_path: str, out_path: str, deps: GateDeps | None = None,
         nonlocal reused
         if entry.id in done:
             answer, error, state = done[entry.id]
-            trace = TaskTrace(entry.id, error=error)
-            trace.states = [TaskState(state)] if state in TaskState.__members__ else []
+            trace = TaskTrace(entry.id, error=cast(Any, error))
+            trace.states = [TaskState(state)] if isinstance(state, str) and state in TaskState.__members__ else []
             traces[entry.id] = trace
             reused += 1
             return answer
@@ -157,6 +160,9 @@ async def run_all(tasks_path: str, out_path: str, deps: GateDeps | None = None,
 
     answers = list(await asyncio.gather(*(one(e) for e in entries)))
     write_answers(out_path, answers, {e.id for e in entries if e.numeric_id})
+    if cfg.get("output", {}).get("export_docx"):
+        from wb.docx_export import export_all
+        export_all(entries, answers, deps.executor, cfg, Path(out_path).parent)
     if not any(t.error in TRANSIENT for t in traces.values()) and ckpt.exists():
         ckpt.unlink()
 
@@ -172,9 +178,28 @@ async def run_all(tasks_path: str, out_path: str, deps: GateDeps | None = None,
         records = []
         for entry in entries:
             t = traces.get(entry.id, TaskTrace(entry.id))
-            registry = getattr(sessions.get(entry.id), "registry", None)
+            session = sessions.get(entry.id)
+            registry = getattr(session, "registry", None)
             tools = [{"name": r.name, "ok": r.ok, "error": r.error} for r in getattr(registry, "log", [])]
-            records.append(trace_record(t, {"language": entry.language, "tool_calls": tools}))
+            workflow = None
+            wf = getattr(session, "_workflow", None)
+            if callable(wf):
+                try:
+                    workflow = wf()
+                except Exception:  # noqa: BLE001
+                    workflow = None
+            else:
+                workflow = getattr(session, "last_candidate", None)
+                workflow = getattr(workflow, "kind", None) if workflow is not None else None
+            events = list(getattr(session, "events", []) or [])
+            tokens: dict[str, int] = {}
+            for event in events:
+                for key in ("prompt_tokens", "completion_tokens", "total_tokens"):
+                    value = int((event.get("tokens") or {}).get(key, 0) or 0) if isinstance(event.get("tokens"), dict) else 0
+                    tokens[key] = tokens.get(key, 0) + value
+            t.stage_events = events
+            t.cost = {"tokens": tokens, "tool_calls": sum(int(e.get("tool_calls") or 0) for e in events)}
+            records.append(trace_record(t, {"language": entry.language, "workflow": workflow, "tool_calls": tools}))
         write_traces(Path(trace_dir) / "trace.jsonl", records)
     log.info("wrote %d answers to %s", len(answers), Path(out_path))
     return report

@@ -112,7 +112,8 @@ class Workbench:
             from wb.runner import mock_deps, real_deps
 
             self.cfg = load_config(str(self.config_path))
-            self.cfg["executor"]["answer_format"] = "markdown"     # the chat: formatted answers with source marks
+            if self.cfg.get("workflows", {}).get("engine", "legacy") != "staged":
+                self.cfg["executor"]["answer_format"] = "markdown"     # the chat: formatted answers with source marks
             self.deps = (mock_deps(self.cfg) if self.mode == "mock"
                          else await asyncio.to_thread(real_deps, self.cfg))
             if self.mode != "mock":

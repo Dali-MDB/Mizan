@@ -21,7 +21,7 @@ from typing import Any
 
 import httpx
 from pydantic import ValidationError
-from rank_bm25 import BM25Okapi
+from rank_bm25 import BM25Okapi  # type: ignore[import-untyped]
 
 from wb.chunks import FileChunkStore
 from wb.config import ROOT
@@ -146,7 +146,8 @@ class PythonRAGClient:
     dicts or Chunks. Configured as rag.python_callable: "package.module:function"."""
 
     def __init__(self, fn: Callable[..., Any], store: FileChunkStore | None = None) -> None:
-        self.fn, self.store, self.stats = fn, store, {}
+        self.fn, self.store = fn, store
+        self.stats: dict[str, int] = {}
 
     async def search(self, query: str, language: Language, top_k: int = 8) -> list[Chunk]:
         if inspect.iscoroutinefunction(self.fn):

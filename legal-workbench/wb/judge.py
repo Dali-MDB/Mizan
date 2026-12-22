@@ -190,6 +190,8 @@ class LLMJudge:
             room = min(self.max_passage_chars, self.max_passages_chars - used)
             fits = room > 200
             passage = {"chunk_id": c.id, "citation": c.citation().model_dump(),
+                       "text_title": c.text_title, "text_number": c.text_number,
+                       "issue_date": c.issue_date,
                        "text": _cut(c.text, room) if fits else "[omitted: size]"}
             if chapter := c.chapter():
                 passage["chapter"] = chapter

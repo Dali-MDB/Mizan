@@ -6,3 +6,14 @@ samples/
 
 
 .env
+
+# local spec/reference, challenge and mentor evaluation files
+/Legal workbench architecture (merged).html
+/legal_workbench_implementation_spec.md
+/3. DevFest challenge - Algerian Legal Workbench (2).pdf
+/Melio_*.json
+/Melio_*.json.checkpoint.jsonl
+/rejudge_scores.json
+/grading/
+/legal-workbench/.cache/
+.venv/

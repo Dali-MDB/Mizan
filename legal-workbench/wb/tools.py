@@ -442,7 +442,7 @@ async def _attachment_text(ctx: ToolContext, att: Attachment) -> str:
                         text = ""
                 if len(text.strip()) < 20:
                     if ctx.parser is None:
-                        raise exc
+                        raise
                     used_ocr_or_parser = True
                     try:
                         text = await ctx.parser.parse(att.path)
@@ -532,7 +532,7 @@ def segment(text: str, prefix: str) -> list[dict[str, str]]:
             if level.match(ln) and any(x.strip() for x in blocks[-1]):
                 blocks.append([])
             blocks[-1].append(ln)
-    units = []
+    units: list[dict[str, str]] = []
     for block in blocks:
         body = "\n".join(block).strip()
         if body:

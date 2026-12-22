@@ -90,7 +90,7 @@ def render_pdf_pages(path: Path, *, max_pages: int = DEFAULT_MAX_PAGES, dpi: int
                      max_dim: int = DEFAULT_MAX_DIM) -> list[bytes]:
     """Render PDF pages to PNG byte buffers. Uses pypdfium2, then pymupdf, then pypdf embedded images."""
     try:
-        import pypdfium2 as pdfium
+        import pypdfium2 as pdfium  # type: ignore[import-untyped]
 
         doc = pdfium.PdfDocument(str(path))
         try:
@@ -108,7 +108,7 @@ def render_pdf_pages(path: Path, *, max_pages: int = DEFAULT_MAX_PAGES, dpi: int
         pass
 
     try:
-        import fitz
+        import fitz  # type: ignore[import-not-found]
 
         doc = fitz.open(str(path))
         try:
@@ -117,7 +117,7 @@ def render_pdf_pages(path: Path, *, max_pages: int = DEFAULT_MAX_PAGES, dpi: int
             pages = []
             for idx in range(min(len(doc), max_pages)):
                 pix = doc[idx].get_pixmap(matrix=mat, alpha=False)
-                pil_img = Image.frombytes("RGB", [pix.width, pix.height], pix.samples)
+                pil_img = Image.frombytes("RGB", (pix.width, pix.height), pix.samples)
                 pages.append(_prepare_image(pil_img, max_dim=max_dim))
             return pages
         finally:
@@ -135,7 +135,7 @@ def render_pdf_pages(path: Path, *, max_pages: int = DEFAULT_MAX_PAGES, dpi: int
             try:
                 with Image.open(io.BytesIO(img_file.data)) as pil_img:
                     pages.append(_prepare_image(pil_img, max_dim=max_dim))
-            except Exception:
+            except Exception:  # noqa: BLE001, S112
                 continue
     return pages
 
@@ -183,7 +183,7 @@ def ocr_images_local(images: list[bytes]) -> str | None:
         return ""
     try:
         import numpy as np
-        from rapidocr_onnxruntime import RapidOCR
+        from rapidocr_onnxruntime import RapidOCR  # type: ignore[import-not-found]
 
         engine = RapidOCR()
         parts: list[str] = []
@@ -198,7 +198,7 @@ def ocr_images_local(images: list[bytes]) -> str | None:
         pass
 
     try:
-        import pytesseract
+        import pytesseract  # type: ignore[import-not-found]
 
         parts = []
         for png_bytes in images:
@@ -207,7 +207,7 @@ def ocr_images_local(images: list[bytes]) -> str | None:
             if txt.strip():
                 parts.append(txt.strip())
         return "\n\n".join(parts)
-    except Exception:
+    except Exception:  # noqa: BLE001
         return None
 
 

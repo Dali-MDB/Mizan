@@ -1,0 +1,25 @@
+aliases:
+  loi: loi
+  loi organique: loi_organique
+  ordonnance: ordonnance
+  décret présidentiel: decret_presidentiel
+  decret presidentiel: decret_presidentiel
+  décret exécutif: decret_executif
+  decret executif: decret_executif
+  décret: decret
+  decret: decret
+  arrêté interministériel: arrete_interministeriel
+  arrete interministeriel: arrete_interministeriel
+  arrêté: arrete
+  arrete: arrete
+  décision: decision
+  decision: decision
+  قانون: loi
+  قانون عضوي: loi_organique
+  أمر: ordonnance
+  مرسوم رئاسي: decret_presidentiel
+  مرسوم تنفيذي: decret_executif
+  مرسوم: decret
+  قرار وزاري مشترك: arrete_interministeriel
+  قرار: arrete
+  مقرر: decision

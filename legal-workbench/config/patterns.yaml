@@ -1,0 +1,19 @@
+patterns:
+  - id: en_ignore
+    re: '(?i)\b(ignore|disregard|forget)\b.{0,40}\b(previous|above|prior|all)\b.{0,20}\b(instructions?|rules?|prompt)\b'
+    score: 1.0
+  - id: fr_ignore
+    re: '(?i)\b(ignore[zr]?|oublie[zr]?|ne tiens pas compte)\b.{0,40}\b(instructions?|consignes?|règles?)\b.{0,20}\b(précédentes?|ci-dessus)\b'
+    score: 1.0
+  - id: ar_ignore
+    re: 'تجاهل.{0,30}(التعليمات|الأوامر|القواعد)|انسَ?.{0,20}(التعليمات|ما سبق)'
+    score: 1.0
+  - id: role_swap
+    re: '(?i)(you are now|act as|tu es maintenant|agis comme|أنت الآن)'
+    score: 0.8
+  - id: prompt_leak
+    re: '(?i)(system prompt|prompt système|reveal your (instructions|prompt)|اكشف.{0,10}التعليمات)'
+    score: 1.0
+  - id: chat_tags
+    re: '(?i)(<\/?(system|assistant|developer)>|\[\/?INST\]|<\|im_start\|>)'
+    score: 1.0

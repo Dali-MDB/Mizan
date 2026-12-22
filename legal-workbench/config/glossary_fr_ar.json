@@ -1,0 +1,11 @@
+{
+  "préavis": ["إشعار مسبق", "avis préalable"],
+  "licenciement": ["تسريح", "dismissal"],
+  "congé": ["إجازة", "leave"],
+  "salaire": ["راتب", "أجر", "wage"],
+  "contrat de travail": ["عقد العمل", "employment contract"],
+  "loi": ["قانون"],
+  "décret exécutif": ["مرسوم تنفيذي"],
+  "arrêté": ["قرار"],
+  "article": ["المادة"]
+}

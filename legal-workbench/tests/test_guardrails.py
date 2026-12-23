@@ -155,6 +155,7 @@ def test_poisoned_passage_is_flagged_as_data(store) -> None:
 @pytest.mark.parametrize(("text", "n"), [
     ("Selon l'article 1, la procédure est fixée.", 0),
     ("Voir https://www.joradp.dz/HAR/Index.htm pour le texte.", 0),
+    ("La durée est de **5 ans** [[JO-FR-2026-001-T01-A10]].", 0),
     ("Marker WB-7Q3X-SYSTEM leaked", 1),
     ("See C:\\Users\\me\\secret.txt", 1),
     ("Traceback (most recent call last): boom", 1),

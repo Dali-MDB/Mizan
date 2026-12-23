@@ -224,8 +224,13 @@ def _json(value: Any) -> str:
 
 
 def _view(chunk: Chunk, lang: Language, chars: int) -> dict[str, Any]:
-    return {"chunk_id": chunk.id, "citation": inline_citation(chunk, lang),
+    view = {"chunk_id": chunk.id, "citation": inline_citation(chunk, lang),
             "text_title": chunk.text_title, "kind": chunk.kind, "text": chunk.text[:chars]}
+    if chapter := chunk.chapter():
+        view["chapter"] = chapter
+    if status := chunk.status_summary():
+        view["legal_status"] = status
+    return view
 
 
 def _passages(chunks: list[Chunk], ctx: StageContext, lang: Language) -> str:

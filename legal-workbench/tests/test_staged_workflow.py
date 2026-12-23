@@ -96,6 +96,7 @@ def test_deterministic_renderer_and_docx(tmp_path: Any, chunk: Chunk) -> None:
         retrieved={chunk.id: chunk}))
     answer = candidate.build_answer()
     assert "المصدر" in candidate.rendered_text
+    assert f"[[{chunk.id}]]" in candidate.rendered_text
     path = export_docx(answer, Task(id="q-doc", language="ar", fields={"brief": "عقد"}, raw={}),
                        tmp_path / "q-doc.docx")
     assert path.exists() and path.stat().st_size > 0

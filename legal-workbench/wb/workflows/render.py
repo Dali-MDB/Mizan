@@ -30,6 +30,14 @@ CHECK_COUNTS = {
 }
 
 
+def source_marks(chunk_ids: list[str], retrieved: dict[str, Chunk]) -> str:
+    seen: list[str] = []
+    for cid in chunk_ids:
+        if cid in retrieved and cid not in seen:
+            seen.append(cid)
+    return " ".join(f"[[{cid}]]" for cid in seen)
+
+
 def public_notes(candidate: Candidate) -> list[str]:
     """Notes safe to show the user; internal markers or unsafe notes are dropped."""
     return [note.strip() for note in candidate.notes if note.strip() and not output_problems(note)]
@@ -75,7 +83,8 @@ class AnswerRenderer(Stage):
                 if chunk is not None:
                     citation = " " + inline_citation(chunk, candidate.lang)
                     break
-            lines.append(claim.text.strip() + citation)
+            marks = source_marks(claim.chunk_ids, candidate.retrieved)
+            lines.append(claim.text.strip() + citation + (f" {marks}" if marks else ""))
         if not lines:
             return candidate.refusal_reason or candidate.rendered_text or ""
         lines.extend(public_notes(candidate))
@@ -103,6 +112,9 @@ class AnswerRenderer(Stage):
                         source = " " + inline_citation(chunk, candidate.lang)
                         break
                 row = f"{n}. {finding.explanation.strip()}{source}"
+                marks = source_marks(finding.chunk_ids, candidate.retrieved)
+                if marks:
+                    row += " " + marks
                 if finding.fix:
                     row += " " + FIX_LABEL.get(candidate.lang, FIX_LABEL["en"]) + finding.fix
                 lines.append(row)
@@ -127,6 +139,9 @@ class AnswerRenderer(Stage):
                 source += " " + OPTIONAL.get(candidate.lang, OPTIONAL["en"])
             elif clause.status == "proposal":
                 source += " " + PROPOSAL.get(candidate.lang, PROPOSAL["en"])
+            marks = source_marks(clause.chunk_ids, candidate.retrieved)
+            if marks:
+                source += " " + marks
             lines.append(f"{n}. {clause.text.strip()}{source}")
         notes = public_notes(candidate)
         if notes:

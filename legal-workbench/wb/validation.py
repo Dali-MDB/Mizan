@@ -12,14 +12,13 @@ import re
 from contextvars import ContextVar
 
 from wb.contracts import EVIDENCE_REQUIRED, Chunk, ExecutorResult, Issue, IssueCategory, Task
-from wb.guardrails import output_problems
+from wb.guardrails import SOURCE_MARK, output_problems
 from wb.textnorm import tokenize
 
 _ARABIC = re.compile(r"[؀-ۿ]")
 _LATIN = re.compile(r"[A-Za-zÀ-ÿ]")
 _MIN_LETTERS_FOR_LANGUAGE = 25
 UNIT_REF = re.compile(r"\b[A-Za-z_][A-Za-z0-9_]*:u\d+\b")
-SOURCE_MARK = re.compile(r"\[\[(JO-[A-Z]{2}-[^\]\s]+)\]\]")       # chat answers: [[chunk_id]] after a sentence
 PROPOSAL_LABEL = {"ar": "اقتراح:", "fr": "Proposition :", "en": "Proposal:"}   # same labels as wb.executor
 
 

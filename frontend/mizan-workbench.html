@@ -1140,17 +1140,6 @@ async function submit(){
     const ex = { question: (question + named).trim(), answer: r.answer, lang: textLang(r.answer), asked_at: new Date().toISOString(),
                  citations: (r.citations || []).map(c => ({ text: c.text, article: c.article, jo: c.jo || null, page: c.page || null, highlight: (c.highlight || []).slice(0, 3) })) };
     if (!r.refused){ exchanges.push(ex); $('#exportChat').hidden = false; }
-    if (r.citations && r.citations.length){
-      const h = document.createElement('div'); h.className = 'cites-h'; h.textContent = T[lang].sources; bot.append(h);
-      const c = document.createElement('div'); c.className = 'cites';
-      r.citations.forEach(ci => {
-        const b = document.createElement('button'); b.className = 'cite'; b.innerHTML = (/\.pdf(\b|$)/i.test(ci.page_url || '') ? ICON_PDF : ICON_PAGE) + '<span></span>';
-        b.querySelector('span').textContent = ci.text + ' · ' + ci.article;
-        b.onclick = () => openSource(ci, r.citations);
-        c.append(b);
-      });
-      bot.append(c);
-    }
     if (!r.refused){
       const acts = document.createElement('div'); acts.className = 'acts';
       const b = document.createElement('button'); b.type = 'button'; b.className = 'act'; b.innerHTML = ICON_DL + '<span data-i18n="pdf_one"></span>';

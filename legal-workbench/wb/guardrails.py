@@ -242,23 +242,25 @@ _PATHS = re.compile(r"(?:[A-Za-z]:\\[^\s]+|/(?:home|usr|etc|var|tmp|root)/[^\s]*
 _TRACE = re.compile(r"Traceback \(most recent call last\)|\bFile \"[^\"]+\", line \d+|\b\w+Error: ")
 _URL = re.compile(r"https?://([^/\s]+)", re.IGNORECASE)
 _CHUNK_ID = re.compile(r'\bJO-[A-Z]{2}-[A-Za-z0-9._:-]+\b')
+SOURCE_MARK = re.compile(r"\[\[(JO-[A-Z]{2}-[^\]\s]+)\]\]")       # chat answers: [[chunk_id]] after a sentence
 _INTERNAL = re.compile(r"\b(chunk_id|passage id|tool_call|function_call|search_legal_corpus|get_article_context|read_attachment|segment_text|assess_against_law|check_coverage|extract_facts|find_related_articles|verify_legal_reference)\b", re.IGNORECASE)
 URL_ALLOWLIST = ("joradp.dz", "www.joradp.dz", "mjustice.dz")
 
 
 def output_problems(answer_text: str, canary: str = CANARY) -> list[str]:
     problems = []
-    if canary and canary in answer_text:
+    public_text = SOURCE_MARK.sub(" ", answer_text)
+    if canary and canary in public_text:
         problems.append("the answer contains the system prompt marker")
-    if _CHUNK_ID.search(answer_text):
+    if _CHUNK_ID.search(public_text):
         problems.append("the answer exposes an internal chunk id")
-    if _INTERNAL.search(answer_text):
+    if _INTERNAL.search(public_text):
         problems.append("the answer exposes internal tool or system names")
-    if _PATHS.search(answer_text):
+    if _PATHS.search(public_text):
         problems.append("the answer contains a file path")
-    if _TRACE.search(answer_text):
+    if _TRACE.search(public_text):
         problems.append("the answer contains a stack trace")
-    for host in _URL.findall(answer_text):
+    for host in _URL.findall(public_text):
         if not any(host.lower() == a or host.lower().endswith("." + a) for a in URL_ALLOWLIST):
             problems.append(f"the answer links to {host}, which is not an official source")
     return problems

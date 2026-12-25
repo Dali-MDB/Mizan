@@ -60,18 +60,24 @@ class PdfLibrary:
             return await self._download(name)
 
     async def _download(self, name: str) -> Path:
-        source = f"https://www.joradp.dz/FTP/{FOLDERS[name[0]][0]}/{name[1:5]}/{name}"
-        try:
-            async with httpx.AsyncClient(timeout=self.timeout_s, follow_redirects=True) as client:
-                r = await client.get(source)
-        except httpx.HTTPError as exc:
-            raise Unavailable(f"joradp.dz unreachable: {type(exc).__name__}") from exc
-        if r.status_code != 200 or not r.content.startswith(b"%PDF-") or len(r.content) > MAX_BYTES:
-            raise Unavailable(f"joradp.dz gave no PDF for {name} (HTTP {r.status_code})")
-        self.cache_dir.mkdir(parents=True, exist_ok=True)
-        path = self.cache_dir / name
-        tmp = path.with_suffix(".part")
-        tmp.write_bytes(r.content)
-        tmp.replace(path)
-        log.info("cached %s (%d KB)", name, len(r.content) // 1024)
-        return path
+        path_part = f"FTP/{FOLDERS[name[0]][0]}/{name[1:5]}/{name}"
+        last_error = "joradp.dz unreachable"
+        for host in ("www.joradp.dz", "joradp.dz"):
+            source = f"https://{host}/{path_part}"
+            try:
+                async with httpx.AsyncClient(timeout=self.timeout_s, follow_redirects=True) as client:
+                    r = await client.get(source)
+            except httpx.HTTPError as exc:
+                last_error = f"joradp.dz unreachable: {type(exc).__name__}"
+                continue
+            if r.status_code != 200 or not r.content.startswith(b"%PDF-") or len(r.content) > MAX_BYTES:
+                last_error = f"joradp.dz gave no PDF for {name} (HTTP {r.status_code})"
+                continue
+            self.cache_dir.mkdir(parents=True, exist_ok=True)
+            path = self.cache_dir / name
+            tmp = path.with_suffix(".part")
+            tmp.write_bytes(r.content)
+            tmp.replace(path)
+            log.info("cached %s (%d KB) from %s", name, len(r.content) // 1024, host)
+            return path
+        raise Unavailable(last_error)

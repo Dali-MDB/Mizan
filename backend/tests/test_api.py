@@ -220,6 +220,38 @@ def test_an_issue_missing_locally_is_downloaded_once_and_cached(client, tmp_path
     assert calls == [url] and (tmp_path / "cache" / "A2019050.pdf").is_file()
 
 
+def test_download_falls_back_to_joradp_without_www(client, tmp_path, monkeypatch) -> None:
+    import httpx
+    from mizan_api import pdfs
+
+    calls = []
+
+    class FakeClient:
+        def __init__(self, **_):
+            pass
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *_):
+            return False
+
+        async def get(self, url):
+            calls.append(url)
+            if "www.joradp.dz" in url:
+                raise httpx.ConnectError("unreachable")
+            return type("R", (), {"status_code": 200, "content": b"%PDF-1.4 fallback"})()
+
+    monkeypatch.setattr(pdfs.httpx, "AsyncClient", FakeClient)
+    lib = client.app.state.pdfs
+    lib.local_dir, lib.cache_dir = tmp_path / "none", tmp_path / "cache"
+    url = "https://www.joradp.dz/FTP/jo-francais/2025/F2025088.pdf"
+    r = client.get("/api/pdf", params={"url": url})
+    assert r.status_code == 200 and r.content == b"%PDF-1.4 fallback"
+    assert calls == [url, url.replace("www.joradp.dz", "joradp.dz")]
+    assert (tmp_path / "cache" / "F2025088.pdf").is_file()
+
+
 def test_citations_carry_the_page_and_the_passage_text_to_highlight(client) -> None:
     s = _signup(client)
     out = client.post("/api/workbench", data={"question": QUESTION, "lang": "ar"}, headers=_auth(s)).json()
